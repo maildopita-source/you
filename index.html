@@ -116,9 +116,7 @@
       flex-shrink: 0;
       overflow: hidden;
       transition: background-color 0.25s ease;
-      box-shadow: inset 0 18px 28px rgba(0, 0, 0, 0.35),
-                  inset 14px 0 20px rgba(0, 0, 0, 0.2),
-                  inset -14px 0 20px rgba(0, 0, 0, 0.2);
+      
     }
 
     /* Overlay da grelha pixelizada por cima de toda a sala e personagens */
@@ -306,9 +304,10 @@
     .ascii-box-body {
       font-family: var(--font-ui);
       font-size: 14px;
-      line-height: 1.05;
+      line-height: 1.20;
       color: #799640;
       display: flex;
+      align: right;
       flex-direction: column;
     }
 
@@ -358,7 +357,7 @@
       color: var(--accent-lime);
     }
 
-    .ascii-info-row {
+    .ascii--row {
       display: flex;
       align-items: flex-start;
       line-height: 1.05;
@@ -366,12 +365,12 @@
       font-size: 13px;
     }
 
-    .ascii-info-pipe {
+    .ascii--pipe {
       white-space: pre;
       flex-shrink: 0;
     }
 
-    .ascii-info-text {
+    .ascii--text {
       white-space: normal;
       word-break: break-word;
     }
