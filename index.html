@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>YOU — Esqueleto Base v13</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
   <style>
 
     /* ==========================================================================
@@ -14,32 +14,36 @@
        ========================================================================== */
     @font-face {
       font-family: 'Tiny5';
-      src: url('static/Tiny5-Regular.ttf') format('truetype');
+      src: url('static/Tiny5-Regular.ttf') format('truetype'),
+           url('Tiny5-Regular.ttf') format('truetype');
       font-weight: 400;
       font-style: normal;
     }
 
     @font-face {
       font-family: 'Tiny5 Light';
-      src: url('static/Tiny5-Light.ttf') format('truetype');
+      src: url('static/Tiny5-Light.ttf') format('truetype'),
+           url('Tiny5-Light.ttf') format('truetype');
       font-weight: 300;
       font-style: normal;
     }
 
     @font-face {
       font-family: 'VT323';
-      src: url('VT323-Regular.ttf') format('truetype');
+      src: url('VT323-Regular.ttf') format('truetype'),
+           url('static/VT323-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
     }
 
     /* ==========================================================================
-       2. VARIÁVEIS DE TEMA
+       2. VARIÁVEIS DE TEMA (LCD SUNSET)
        ========================================================================== */
     :root {
       --bg-app: #151c18;
+      --bg-panel: #1a221d;
       --bg-chat: transparent;
-      --bg-house: #eeffa9;
+      --bg-house: #c5d17a;
       --bg-topic: #cc1242;
       --bg-input: #fdeee9;
       
@@ -48,12 +52,15 @@
       --text-main: #fdeee9;
       --text-dark: #6d2d52;
       --text-chat: #fdeee9;
-      --text-topic: fdeee9;
+      --text-topic: #fdeee9;
+      --accent-cyan: #09ffb3;
+      --accent-pink: #ff4dff;
+      --accent-lime: #eeffa9;
       
       --font-ui: 'Tiny5', monospace;
       --font-ui-light: 'Tiny5 Light', 'Tiny5', monospace;
       --font-chat-body: 'VT323', monospace;
-      --sidebar-width: 148px;
+      --sidebar-width: 140px;
       --house-height: 180px;
     }
 
@@ -95,31 +102,20 @@
     }
 
     /* ==========================================================================
-       4. ÁREA SUPERIOR: CASA / CENÁRIO (#eeffa9) & CANAL FOCADO
+       4. ÁREA SUPERIOR: CASA / CENÁRIO (#c5d17a) & CANAL FOCADO
        ========================================================================== */
     #house-wrapper {
       height: var(--house-height);
-      background-color: var(--bg-house);
-      color: var(--text-dark);
       position: relative;
+      background-color: #c5d17a;
+      color: #181c14;
+      border-bottom: 4px solid #8c2323;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      overflow: hidden;
       flex-shrink: 0;
-      border: 0px solid var(--border-sep);
+      overflow: hidden;
       transition: background-color 0.25s ease;
-
-    }
-
-    #house-wrapper {
-      position: relative;
-      background-color: #c5d17a; /* Tom verde-lima retro da imagem */
-      color: #181c14;
-      border-bottom: 4px solid #8c2323; /* Rodapé vermelho no chão da sala */
-      flex-shrink: 0;
-      overflow: hidden;
-      /* Sombra interna nas bordas (efeito vignette) */
       box-shadow: inset 0 18px 28px rgba(0, 0, 0, 0.35),
                   inset 14px 0 20px rgba(0, 0, 0, 0.2),
                   inset -14px 0 20px rgba(0, 0, 0, 0.2);
@@ -135,10 +131,8 @@
       background-image: 
         linear-gradient(to right, rgba(0, 0, 0, 0.13) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 1px, transparent 1px);
-      background-size: 3px 3px; /* Tamanho de cada "pixel" da grelha */
- }
-
-
+      background-size: 3px 3px;
+    }
 
     #channel-header-bar {
       display: flex;
@@ -220,7 +214,6 @@
       shape-rendering: crispEdges;
     }
 
-    /* Avatar YOU fiel aos sprites originais (grelha 26x32) */
     #you-avatar {
       position: absolute;
       bottom: 0;
@@ -238,9 +231,10 @@
     }
 
     /* ==========================================================================
-       5. BARRA DE TÓPICO (ANIMADA DA DIREITA PARA A ESQUERDA)
+       5. BARRA DE TÓPICO (ANIMADA DA DIREITA PARA A ESQUERDA + GRELHA LCD)
        ========================================================================== */
     #topic-bar {
+      position: relative;
       background-color: var(--bg-topic);
       color: var(--text-topic);
       padding: 4px 0;
@@ -252,6 +246,18 @@
       margin-top: 4px;
       border-top: 2px solid var(--border-sep);
       border-bottom: 2px solid var(--border-sep);
+    }
+
+    #topic-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      background-image:
+        linear-gradient(to right, rgba(0, 0, 0, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 1px, transparent 1px);
+      background-size: 3px 3px;
     }
 
     .topic-marquee-track {
@@ -269,17 +275,17 @@
     }
 
     /* ==========================================================================
-       6. CORPO PRINCIPAL (COLUNA ESQUERDA + ÁREA CENTRAL)
+       6. CORPO PRINCIPAL (COLUNA ESQUERDA + ÁREA CENTRAL + COLUNA DIREITA)
        ========================================================================== */
-   #main-body {
+    #main-body {
       flex: 1;
       display: flex;
       overflow: hidden;
-      position: relative; /* Referência para posicionar o avatar no canto */
+      position: relative;
     }
 
     #sidebar {
-      width: 120px;
+      width: var(--sidebar-width);
       background-color: transparent;
       display: flex;
       flex-direction: column;
@@ -288,7 +294,6 @@
       overflow-y: auto;
       overflow-x: hidden;
       flex-shrink: 0;
-      border-right: 4x solid var(--border-sep);
     }
 
     .sidebar-section {
@@ -297,97 +302,288 @@
       padding: 0;
     }
 
-    .box-header {
-      font-size: 18px;
-      line-height: 1.6;
-      color: var(--text-main);
-      cursor: pointer;
+    .ascii-friends,
+    .ascii-box-body {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.05;
+      color: #799640;
       display: flex;
-      justify-content: space-between;
-      margin-bottom: 3px;
+      flex-direction: column;
     }
 
-    .box-content {
-      font-family: var(--font-ui); /* Muda para Tiny5 (ou escreve o nome de outra fonte) */
-      font-size: 12px;             /* Tamanho específico só para o texto do INFO */
-      line-height: 1;           /* Espaçamento entre linhas */
-    }
-      font-size: 15px;
-      line-height: 1.15;
-      color: #17aca6;
-    }
-
-    .box-content.collapsed {
+    .ascii-friends.collapsed,
+    .ascii-box-body.collapsed {
       display: none;
     }
 
-    .section-divider {
-      color: var(--border-sep);
-      font-size: 14px;
-      line-height: 2;
-      margin-top: 2px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-
-    .tree-item {
+    .ascii-friends-title,
+    .ascii-box-title {
+      font-family: var(--font-ui);
+      font-size: 16px;
+      line-height: 1.05;
+      color: #799640;
+      white-space: pre;
       cursor: pointer;
-      padding: 2px 0;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .tree-item:hover {
-      text-decoration: underline;
-    }
-    .tree-item.active {
-      color: #f2e85c;
     }
 
-    .friend-online {
-      color: #cc1242;
+    .ascii-group-row,
+    .ascii-footer-row {
+      line-height: 1.05;
+      white-space: pre;
+      margin-top: 0;
     }
 
-      #logo-head-slot {
+    .ascii-friend-row,
+    .ascii-tree-row {
+      display: flex;
+      align-items: center;
+      line-height: 1.05;
+      margin-top: 0;
+      cursor: pointer;
+      white-space: pre;
+      color: #799640;
+    }
+
+    .ascii-friend-row:hover,
+    .ascii-tree-row:hover {
+      color: var(--accent-lime);
+    }
+
+    .ascii-friend-row.offline {
+      opacity: 0.72;
+    }
+
+    .ascii-tree-row.active {
+      color: var(--accent-lime);
+    }
+
+    .ascii-info-row {
+      display: flex;
+      align-items: flex-start;
+      line-height: 1.05;
+      color: #799640;
+      font-size: 13px;
+    }
+
+    .ascii-info-pipe {
+      white-space: pre;
+      flex-shrink: 0;
+    }
+
+    .ascii-info-text {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .mini-face {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin: 0 4px 0 2px;
+      vertical-align: middle;
+      shape-rendering: crispEdges;
+      flex-shrink: 0;
+    }
+
+    /* Elevador vertical fino (4px) nas colunas laterais e chat */
+    #sidebar,
+    #irc-sidebar,
+    #chat-messages {
+      scrollbar-width: thin;
+      scrollbar-color: #1a6f5f transparent;
+    }
+
+    #sidebar::-webkit-scrollbar,
+    #irc-sidebar::-webkit-scrollbar,
+    #chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    #sidebar::-webkit-scrollbar-track,
+    #irc-sidebar::-webkit-scrollbar-track,
+    #chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    #sidebar::-webkit-scrollbar-thumb,
+    #irc-sidebar::-webkit-scrollbar-thumb,
+    #chat-messages::-webkit-scrollbar-thumb {
+      background-color: #1a6f5f;
+    }
+
+    #sidebar::-webkit-scrollbar-thumb:hover,
+    #irc-sidebar::-webkit-scrollbar-thumb:hover,
+    #chat-messages::-webkit-scrollbar-thumb:hover {
+      background-color: #cc1242;
+    }
+
+    #irc-sidebar {
+      width: var(--sidebar-width);
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 4px 4px 6px;
+      gap: 6px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      flex-shrink: 0;
+    }
+
+    #irc-tree-menu {
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      color: #799640;
+    }
+
+    .irc-node {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.05;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 0 2px;
+      white-space: pre;
+      color: #799640;
+    }
+
+    .irc-node:hover {
+      color: var(--accent-lime);
+    }
+
+    .irc-node.focused {
+      background-color: rgba(121, 150, 64, 0.24);
+      color: #eeffa9;
+    }
+
+    .irc-section {
+      font-size: 16px;
+      line-height: 1.05;
+      color: #799640;
+      margin-top: 6px;
+    }
+
+    .irc-section:first-child {
+      margin-top: 0;
+    }
+
+    .irc-item {
+      color: #799640;
+      padding-left: 2px;
+    }
+
+    .irc-item.hidden {
+      display: none;
+    }
+
+    .irc-item .branch {
+      color: #799640;
+      flex-shrink: 0;
+    }
+
+    .irc-item .status {
+      margin-left: auto;
+      font-size: 12px;
+      color: #eeffa9;
+    }
+
+    .irc-item .status.off {
+      color: #799640;
+      opacity: 0.72;
+    }
+
+    .irc-footer-bar {
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.05;
+      color: #799640;
+      white-space: pre;
+      padding-left: 2px;
+    }
+
+    .irc-footer-bar.hidden {
+      display: none;
+    }
+
+    .irc-sidebar-footer {
+      padding-top: 4px;
+      font-size: 11px;
+      color: #799640;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       6.1 LOGÓTIPO YOU TALK SOBREPOSTO NO CANTO INFERIOR ESQUERDO
+       ========================================================================== */
+    #logo-head-slot {
       position: absolute;
-      bottom: 21px; /* Alinha a base da camisola com o fundo da caixa branca */
-      left: 60px;   /* Desloca para a direita para invadir o canto da caixa branca */
+      bottom: 18px;
+      left: 116px;
       z-index: 50;
       pointer-events: none;
     }
 
     #logo-head-slot svg {
-      width: 66px !important;  /* Altura ideal para não subir até ao texto do INFO */
+      width: 62px !important;
       height: auto !important;
       display: block;
+      shape-rendering: crispEdges;
     }
 
+    #logo-head-slot .st0 { fill: #763737; }
+    #logo-head-slot .st1 { fill: #b06a1c; }
+    #logo-head-slot .st2 { fill: #a64600; }
+    #logo-head-slot .st3 { fill: #09ffb3; }
+    #logo-head-slot .st4 { fill: #fff; }
+    #logo-head-slot .st5 { fill: #1a1b16; }
+    #logo-head-slot .st6 { fill: #005f4d; }
+    #logo-head-slot .st7 { fill: #fdc9b5; }
+    #logo-head-slot .st8 { fill: #ff9b80; }
+    #logo-head-slot .st9 { fill: #1a6f5f; }
+    #logo-head-slot .st10 { fill: #cf4d11; }
+    #logo-head-slot .st11 { fill: #ff04ff; }
+    #logo-head-slot .st12 { fill: #de855c; }
+    #logo-head-slot .st13 { fill: #fefefe; }
+    #logo-head-slot .st14 { fill: #f7ff69; }
+    #logo-head-slot .st15 { fill: #151c18; }
+
+    /* ==========================================================================
+       6.2 ÁREA CENTRAL (CHAT COM Tiny5 + Tiny5 Light + VT323 & INPUT)
+       ========================================================================== */
     #center-area {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      background-color: transparent;
-      padding: 4px 0;
-      gap: 6px;
+      padding: 4px 8px;
       overflow: hidden;
-      min-width: 0;
     }
 
     #chat-messages {
       flex: 1;
-      background-color: var(--bg-chat);
-      padding: 4px 4px;
       overflow-y: auto;
       color: var(--text-chat);
       font-family: var(--font-chat-body);
-      font-size: 16px;
-      line-height: 0.96;
+      font-size: 18px;
+      line-height: 1.05;
+      padding: 4px 6px 12px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       user-select: text;
     }
 
-    .msg-line { margin-bottom: 4px; }
-    
+    .msg-line {
+      word-break: break-word;
+      font-family: var(--font-chat-body);
+      font-size: 18px;
+      color: #fdeee9;
+    }
+
     .msg-time {
       font-family: var(--font-ui-light);
       font-weight: 300;
@@ -398,33 +594,39 @@
     .msg-user-rui,
     .msg-user-ana,
     .msg-user-ze,
+    .msg-user-bot,
     .msg-user-sys {
       font-family: var(--font-ui);
+      font-weight: 400;
       font-size: 16px;
     }
 
     .msg-user-rui { color: #c77dff; }
     .msg-user-ana { color: #72efdd; }
     .msg-user-ze  { color: #ffba08; }
+    .msg-user-bot { color: #ff4dff; }
     .msg-user-sys { color: #a3ab93; }
 
-      #input-box-wrapper {
+    #input-box-wrapper {
       display: flex;
       align-items: center;
       gap: 8px;
       background-color: #ffffff;
       color: #181c14;
-      border: none;
-      padding: 6px 12px 6px 66px; /* Espaço exato para o ombro não tapar o "say:" */
-      margin-bottom: 6px;
+      padding: 6px 12px 6px 64px;
+      border: 2px solid var(--border-sep);
+      box-shadow: 3px 3px 0px #0d120f;
       font-family: var(--font-ui);
       font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 4px;
       position: relative;
       z-index: 10;
     }
 
     #chat-input {
       flex: 1;
+      min-width: 0;
       background: transparent;
       border: none;
       color: #181c14;
@@ -434,28 +636,90 @@
       outline: none;
     }
 
-    /* Botões alinhados logo abaixo do "say:" */
-    #system-buttons-bar {
+    .creator-card {
       display: flex;
-      gap: 16px;
       flex-wrap: wrap;
-      flex-shrink: 0;
-      padding-top: 6px;
-      padding-left: 24px;
-      border-top: 1px solid #1a6f5f;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-sep);
+      box-shadow: 3px 3px 0px #0d120f;
+      padding: 8px;
+      margin: 6px 0;
+      align-items: center;
     }
 
-    .sys-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      padding: 2px 4px;
+    .creator-preview-box {
+      background: #c5d17a;
+      border: 2px solid #8c2323;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .creator-preview-box svg {
+      width: 48px;
+      height: 60px;
+      display: block;
+    }
+
+    .creator-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 200px;
+    }
+
+    .creator-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-ui);
-      font-size: 16px;
-      line-height: 1.1;
+      font-size: 14px;
+    }
+
+    .creator-label {
+      width: 75px;
+      color: #f2e85c;
+    }
+
+    .swatch-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .color-swatch {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #0d0f0a;
       cursor: pointer;
     }
-    .sys-btn:hover { color: #f2e85c; }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .color-swatch.selected {
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #181c14;
+    }
+
+    .creator-confirm-btn {
+      margin-top: 6px;
+      align-self: flex-start;
+      background-color: #eeffa9;
+      color: #181c14;
+      border: 2px solid #181c14;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    .creator-confirm-btn:hover {
+      background-color: #f2e85c;
+    }
 
     /* ==========================================================================
        7. JANELAS FLUTUANTES (PMs / MÓDULOS EXTRA)
@@ -522,7 +786,7 @@
       width: 100%;
       background: transparent;
       border: none;
-      color: var(--text-main);
+      color: #181c14;
       font-family: var(--font-chat-body);
       font-size: 18px;
       line-height: 1.05;
@@ -557,7 +821,7 @@
       </div>
 
       <div id="house-stage" title="Clica para mover o YOU pela sala">
-        <svg id="house-furniture" viewBox="0 0 280 135" xmlns="http://w3.org">
+        <svg id="house-furniture" viewBox="0 0 280 135" xmlns="http://www.w3.org/2000/svg">
           <rect x="10" y="96" width="38" height="6" fill="#6b4423"/>
           <rect x="26" y="102" width="6" height="27" fill="#6b4423"/>
           <rect x="14" y="129" width="30" height="6" fill="#4a2e16"/>
@@ -578,8 +842,8 @@
           <rect x="203" y="56" width="3" height="8" fill="#181c14"/>
         </svg>
 
-        <svg id="you-avatar" viewBox="0 0 26 32" xmlns="http://w3.org">
-
+        <!-- AVATAR PIXEL ART YOU ORIGINAL (3 POSES 26x32) -->
+        <svg id="you-avatar" viewBox="0 0 26 32" xmlns="http://www.w3.org/2000/svg">
           <svg id="pose-idle" viewBox="-4 0 26 32" width="26" height="32">
             <defs>
               <style>
@@ -598,99 +862,6 @@
                 #pose-idle .st12 { fill: #2b473a; }
                 #pose-idle .st13 { fill: #de855c; }
                 #pose-idle .st14 { fill: #fefefe; }
-
-
-    /* ==========================================================================
-       7. ASSISTENTE DE CRIAÇÃO DE AVATAR NO CHAT (ONBOARDING)
-       ========================================================================== */
-    .creator-card {
-      background-color: #22271d;
-      border: 2px solid var(--border-sep);
-      padding: 10px 12px;
-      margin: 8px 0;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .creator-preview-box {
-      background-color: #eeffa9;
-      border: 2px solid #181c14;
-      width: 78px;
-      height: 96px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      padding-bottom: 4px;
-      flex-shrink: 0;
-    }
-
-    .creator-preview-box svg {
-      width: 58px;
-      height: 72px;
-      display: block;
-    }
-
-    .creator-controls {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 200px;
-    }
-
-    .creator-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-ui);
-      font-size: 14px;
-    }
-
-    .creator-label {
-      width: 75px;
-      color: #f2e85c;
-    }
-
-    .swatch-group {
-      display: flex;
-      gap: 5px;
-    }
-
-    .color-swatch {
-      width: 18px;
-      height: 18px;
-      border: 2px solid #0d0f0a;
-      cursor: pointer;
-    }
-
-    .color-swatch:hover {
-      transform: scale(1.15);
-    }
-
-    .color-swatch.selected {
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 1px #181c14;
-    }
-
-    .creator-confirm-btn {
-      margin-top: 6px;
-      align-self: flex-start;
-      background-color: #eeffa9;
-      color: #181c14;
-      border: 2px solid #181c14;
-      font-family: var(--font-ui);
-      font-size: 15px;
-      padding: 4px 12px;
-      cursor: pointer;
-    }
-
-    .creator-confirm-btn:hover {
-      background-color: #f2e85c;
-    }
-
-
               </style>
             </defs>
             <rect class="st7" x="4" y="4" width="12" height="12"/>
@@ -733,7 +904,7 @@
             <rect class="st10" x="8" y="14" width="4" height="2"/>
           </svg>
 
-                   <svg id="pose-walk1" viewBox="-4 0 26 32" width="26" height="32" style="display:none;">
+          <svg id="pose-walk1" viewBox="-4 0 26 32" width="26" height="32" style="display:none;">
             <defs>
               <style>
                 #pose-walk1 .st0 { fill: #763737; }
@@ -855,7 +1026,6 @@
             </g>
             <rect class="st10" x="30" y="14.1" width="4" height="2"/>
           </svg>
-
         </svg>
       </div>
     </header>
@@ -870,50 +1040,40 @@
     <div id="main-body">
       <aside id="sidebar">
         <div class="sidebar-section">
-          <div class="box-header" onclick="toggleBox('friends-content')">
-            <span>※⭣USERS※※</span>
+          <div class="ascii-friends-title" onclick="toggleBox('friends-content')">┌ friends ┐</div>
+          <div class="ascii-friends" id="friends-content">
+            <div class="ascii-group-row">|-| 16 online</div>
+            <div class="ascii-friend-row" onclick="openPM('pedro')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>pedro</div>
+            <div class="ascii-friend-row" onclick="openPM('pedro')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>pedro</div>
+            <div class="ascii-friend-row" onclick="openPM('tto')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>tto</div>
+            <div class="ascii-group-row">|-| 16 offline</div>
+            <div class="ascii-friend-row offline" onclick="openPM('pedro')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>pedro</div>
+            <div class="ascii-friend-row offline" onclick="openPM('pedro')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>pedro</div>
+            <div class="ascii-friend-row offline" onclick="openPM('to')">|  | <svg class="mini-face" viewBox="0 0 7 7" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="0" width="5" height="7" fill="#799640"/><rect x="0" y="1" width="7" height="5" fill="#799640"/><rect x="2" y="2" width="1" height="2" fill="#151c18"/><rect x="4" y="2" width="1" height="2" fill="#151c18"/><rect x="2" y="5" width="3" height="1" fill="#151c18"/></svg>to</div>
+            <div class="ascii-footer-row">|-----------"</div>
           </div>
-          <div class="box-content" id="friends-content">
-            <div style="margin-bottom: 3px;">⚡ 16 online</div>
-            <div class="tree-item friend-online" onclick="openPM('pedro')">| \ pedro</div>
-            <div class="tree-item friend-online" onclick="openPM('joao')">| | joao</div>
-            <div class="tree-item friend-online" onclick="openPM('rui_pita')">| | rui_pita</div>
-          </div>
-          <div class="section-divider">※※※※※※※※※※</div>
         </div>
 
         <div class="sidebar-section">
-          <div class="box-header" onclick="toggleBox('map-content')">
-            <span>※⭣MAP※※※</span>
+          <div class="ascii-box-title" onclick="toggleBox('map-content')">┌   map    ┐</div>
+          <div class="ascii-box-body" id="map-content">
+            <div class="ascii-group-row">|-| ptserver</div>
+            <div class="ascii-tree-row">|  | portugal</div>
+            <div class="ascii-tree-row active" data-room="#almada" onclick="enterChannel('#almada')">|   | #almada</div>
+            <div class="ascii-tree-row" data-room="(home)rui_pita" onclick="enterChannel('(home)rui_pita')">|   | (home)rui</div>
+            <div class="ascii-tree-row" data-room="#cheers" onclick="enterChannel('#cheers')">|   | #cheers</div>
+            <div class="ascii-footer-row">|-----------"</div>
           </div>
-          <div class="box-content" id="map-content">
-            <div class="tree-item">⇒ ptserver</div>
-            <div class="tree-item">⇒ portugal</div>
-            <div class="tree-item active" data-room="#almada" onclick="enterChannel('#almada')">⇓⇒⭤ almada</div>
-            <div class="tree-item" data-room="(home)rui_pita" onclick="enterChannel('(home)rui_pita')">⇓⇒ (home)rui_pita</div>
-            <div class="tree-item" data-room="#cheers" onclick="enterChannel('#cheers')">⇓⇒ cheers</div>
-          </div>
-          <div class="section-divider">※※※※※※※※※※</div>
         </div>
 
         <div class="sidebar-section">
-          <div class="box-header" onclick="toggleBox('info-content')">
-            <span>※⭣INFO※※※</span>
+          <div class="ascii-box-title" onclick="toggleBox('info-content')">┌   info   ┐</div>
+          <div class="ascii-box-body" id="info-content">
+            <div class="ascii-group-row">|-| comandos</div>
+            <div class="ascii-info-row"><span class="ascii-info-pipe">|  | </span><span class="ascii-info-text">/away [msg] marca ausência no canal.</span></div>
+            <div class="ascii-info-row"><span class="ascii-info-pipe">|  | </span><span class="ascii-info-text">/join #sala entra noutra sala.</span></div>
+            <div class="ascii-footer-row">|-----------"</div>
           </div>
-          <div class="box-content" id="info-content">
-            <p>
-
-
-General Commands
-/away [message]
-Leaves a message indicating that you are currently not paying attention to IRC. When someone sends you a message, they will automatically see your away message. Using /AWAY with no message marks you as no longer being away and removes your previous message.
-/join #channel
-Joins the specified channel.
-
-
-            </p>
-          </div>
-          <div class="section-divider">※※※※※※※※※※</div>
         </div>
       </aside>
 
@@ -924,89 +1084,132 @@ Joins the specified channel.
           <span style="color: #ff6b6b;">say:</span>
           <input type="text" id="chat-input" placeholder="Escreve uma mensagem..." autocomplete="off">
         </div>
-
-        <div id="system-buttons-bar">
-          <button class="sys-btn" onclick="addSystemMsg('Comandos disponíveis: /go [sala], /pm [user]')">commands</button>
-          <button class="sys-btn" onclick="toggleBox('friends-content')">friends</button>
-          <button class="sys-btn" onclick="addSystemMsg('Ajuda: Clica nas salas do MAP para abrir canais. Usa < e > para navegar entre canais abertos.')">help</button>
-        <button class="sys-btn" onclick="resetUserProfile()">options</button>
-
-        </div>
       </main>
-<!-- LOGÓTIPO YOU TALK SOBREPOSTO NO CANTO INFERIOR ESQUERDO -->
+
+      <!-- COLUNA LATERAL DIREITA: OPÇÕES & IRC NAVEGÁVEL POR TECLADO -->
+      <aside id="irc-sidebar">
+        <div id="irc-tree-menu" tabindex="0" role="tree" aria-label="Opções IRC">
+          <!-- SECÇÃO 1: CANAIS -->
+          <div class="irc-node irc-section" data-section="canais" data-expanded="true">┌  canais  ┐</div>
+          <div class="irc-node irc-item" data-parent="canais" data-action="channel" data-value="#almada">
+            <span class="branch">|-| </span><span>#almada</span><span class="status">[on]</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="canais" data-action="channel" data-value="(home)rui_pita">
+            <span class="branch">|  | </span><span>(home)rui</span><span class="status off"></span>
+          </div>
+          <div class="irc-node irc-item" data-parent="canais" data-action="channel" data-value="#cheers">
+            <span class="branch">|   | </span><span>#cheers</span><span class="status off"></span>
+          </div>
+          <div class="irc-footer-bar" data-parent="canais">|-----------"</div>
+
+          <!-- SECÇÃO 2: TRIGGERS & COMANDOS -->
+          <div class="irc-node irc-section" data-section="triggers" data-expanded="true">┌ cmd &amp; !  ┐</div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="insert" data-value="/me ">
+            <span class="branch">|-| </span><span>/me &lt;ação&gt;</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="insert" data-value="/nick ">
+            <span class="branch">|  | </span><span>/nick</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="run" data-value="!dado">
+            <span class="branch">|   | </span><span>!dado</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="run" data-value="!hora">
+            <span class="branch">|   | </span><span>!hora</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="run" data-value="/clear">
+            <span class="branch">|   | </span><span>/clear</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="triggers" data-action="run" data-value="/reset">
+            <span class="branch">|   | </span><span>/reset</span>
+          </div>
+          <div class="irc-footer-bar" data-parent="triggers">|-----------"</div>
+
+          <!-- SECÇÃO 3: BOTS & AUTOMAÇÕES -->
+          <div class="irc-node irc-section" data-section="bots" data-expanded="true">┌   bots   ┐</div>
+          <div class="irc-node irc-item" data-parent="bots" data-action="toggle" data-bot="moderador" data-state="on">
+            <span class="branch">|-| </span><span>BotMod</span><span class="status">[ON]</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="bots" data-action="toggle" data-bot="autoresposta" data-state="on">
+            <span class="branch">|  | </span><span>Triggers!</span><span class="status">[ON]</span>
+          </div>
+          <div class="irc-node irc-item" data-parent="bots" data-action="export" data-bot="logs" data-state="off">
+            <span class="branch">|   | </span><span>Logs.txt</span><span class="status off">[TXT]</span>
+          </div>
+          <div class="irc-footer-bar" data-parent="bots">|-----------"</div>
+
+          <!-- SECÇÃO 4: FILTROS & ALERTAS -->
+          <div class="irc-node irc-section" data-section="filtros" data-expanded="false">┌ filtros  ┐</div>
+          <div class="irc-node irc-item hidden" data-parent="filtros" data-action="toggle" data-bot="som" data-state="on">
+            <span class="branch">|-| </span><span>Som</span><span class="status">[ON]</span>
+          </div>
+          <div class="irc-node irc-item hidden" data-parent="filtros" data-action="toggle" data-bot="joins" data-state="off">
+            <span class="branch">|  | </span><span>Sem Joins</span><span class="status off">[OFF]</span>
+          </div>
+          <div class="irc-node irc-item hidden" data-parent="filtros" data-action="insert" data-value="/ignore ">
+            <span class="branch">|   | </span><span>/ignore</span>
+          </div>
+          <div class="irc-footer-bar hidden" data-parent="filtros">|-----------"</div>
+        </div>
+
+        <div class="irc-sidebar-footer">
+          [F2] Navegar
+        </div>
+      </aside>
+
+      <!-- LOGÓTIPO YOU TALK SOBREPOSTO NO CANTO INFERIOR ESQUERDO -->
       <div id="logo-head-slot">
-<div id="logo-head-slot">
-  <svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="46 155 69 140">
-    <defs>
-      <style>
-        #logo-head-slot .st0 { fill: #763737; }
-        #logo-head-slot .st1 { fill: #b06a1c; }
-        #logo-head-slot .st2 { fill: #a64600; }
-        #logo-head-slot .st3 { fill: #09ffb3; }
-        #logo-head-slot .st4 { fill: #fff; }
-        #logo-head-slot .st5 { fill: #1a1b16; }
-        #logo-head-slot .st6 { fill: #005f4d; }
-        #logo-head-slot .st7 { fill: #fdc9b5; }
-        #logo-head-slot .st8 { fill: #ff9b80; }
-        #logo-head-slot .st9 { fill: #1a6f5f; }
-        #logo-head-slot .st10 { fill: #cf4d11; }
-        #logo-head-slot .st11 { fill: #ff04ff; }
-        #logo-head-slot .st12 { fill: #de855c; }
-        #logo-head-slot .st13 { fill: #fefefe; }
-        #logo-head-slot .st14 { fill: #f7ff69; }
-        #logo-head-slot .st15 { fill: #151c18; }
-      </style>
-    </defs>
-    <g>
-      <g>
-        <rect class="st7" x="62.4" y="223.1" width="42.1" height="44"/>
-        <g id="avatar-eyes-open">
-          <rect class="st5" x="69.5" y="237.8" width="7" height="7.3"/>
-          <rect class="st5" x="90.5" y="237.8" width="7" height="7.3"/>
-        </g>
-        <rect class="st12" x="83.5" y="245.1" width="7" height="7.3"/>
-        <rect class="st8" x="62.4" y="245.1" width="7" height="7.3"/>
-        <rect class="st8" x="97.5" y="245.1" width="7" height="7.3"/>
-        <rect class="st1" x="104.5" y="223.1" width="7" height="44"/>
-        <rect class="st1" x="62.4" y="215.8" width="42.1" height="7.3"/>
-        <rect class="st0" x="48.4" y="230.5" width="7" height="36.7"/>
-        <rect class="st7" x="48.4" y="245.1" width="7" height="7.3"/>
-        <rect class="st7" x="104.5" y="245.1" width="7" height="7.3"/>
-        <rect class="st8" x="69.5" y="245.1" width="7" height="7.3"/>
-        <rect class="st13" x="76.5" y="252.5" width="14" height="7.3"/>
-        <rect class="st10" x="76.5" y="259.8" width="14" height="7.3"/>
-        <rect class="st2" x="55.4" y="230.5" width="7" height="36.7"/>
-        <rect class="st1" x="55.4" y="223.1" width="7" height="7.3"/>
-        <rect class="st1" x="69.5" y="208.5" width="28.1" height="7.3"/>
-        <rect class="st6" x="69.5" y="274.5" width="8.8" height="7.3"/>
-        <rect class="st6" x="90.2" y="274.5" width="7.4" height="7.3"/>
-        <rect class="st9" x="97.5" y="274.5" width="7" height="7.3"/>
-        <rect class="st9" x="62.4" y="274.5" width="7" height="7.3"/>
-      </g>
-      <rect class="st9" x="48.4" y="288" width="65.6" height="6.2"/>
-      <rect class="st9" x="54.4" y="281.8" width="53.7" height="6.2"/>
-      <rect class="st7" x="78.2" y="281.8" width="11.9" height="6.2"/>
-      <polyline class="st8" points="90.2 269.3 90.2 281.8 78.2 281.8 78.2 269.3 90.2 269.3"/>
-      <rect class="st7" x="69.5" y="267.1" width="28.1" height="7.3"/>
-    </g>
-    <g>
-      <g>
-        <path class="st11" d="M58.4,156v17.9h-5.1v-5h0s0,0,0,0v-5.9h0s0,0,0,0v-6.9h-6.9v18.8h6v5h-6v6.9h6.9v-5.9h6v-5.9h5.9v-5.9h0v-5.9h0v-6.9h-6.9Z"/>
-        <g>
-          <path class="st14" d="M82.2,156h-6.9v5.9h-5.9v12.9h5.9v5.9h6.9v-5.9h5.9v-5.9h0v-6.9h-5.9v-5.9ZM81.3,167.9v5.9h-5v-5h0v-5.9h5v5Z"/>
-          <path class="st3" d="M104.2,156v17.9h-5.1v-5h0v-5.9h0v-6.9h-6.9v18.8h6v5.9h12.8v-11.9h0v-5.9h0v-6.9h-6.9Z"/>
-        </g>
-      </g>
-      <polygon class="st4" points="112.3 205.2 112.3 193.3 108.4 193.3 108.4 189.3 52.9 189.3 52.9 193.3 48.9 193.3 48.9 205.2 52.8 205.2 52.8 209.2 52.9 209.2 56.9 209.2 56.9 213.1 60.9 213.1 60.9 217.1 72.8 217.1 72.8 213.1 68.8 213.1 68.8 209.2 76.7 209.2 108.4 209.2 108.4 205.2 112.3 205.2"/>
-    </g>
-    <g>
-      <path class="st15" d="M58.9,195h-1.8v-1.8h1.8v1.8ZM61.4,195h-1.8v-1.8h1.8v1.8ZM61.4,197.5h-1.8v-1.8h1.8v1.8ZM61.4,200h-1.8v-1.8h1.8v1.8ZM61.4,202.5h-1.8v-1.8h1.8v1.8ZM61.4,205h-1.8v-1.8h1.8v1.8ZM63.8,195h-1.8v-1.8h1.8v1.8Z"/>
-      <path class="st15" d="M68.4,197.5h-1.8v-1.8h1.8v1.8ZM68.4,200h-1.8v-1.8h1.8v1.8ZM68.4,202.5h-1.8v-1.8h1.8v1.8ZM68.4,205h-1.8v-1.8h1.8v1.8ZM70.9,195h-1.8v-1.8h1.8v1.8ZM70.9,200h-1.8v-1.8h1.8v1.8ZM73.4,195h-1.8v-1.8h1.8v1.8ZM73.4,200h-1.8v-1.8h1.8v1.8ZM75.9,197.5h-1.8v-1.8h1.8v1.8ZM75.9,200h-1.8v-1.8h1.8v1.8ZM75.9,202.5h-1.8v-1.8h1.8v1.8ZM75.9,205h-1.8v-1.8h1.8v1.8Z"/>
-      <path class="st15" d="M80.4,195h-1.8v-1.8h1.8v1.8ZM80.4,197.5h-1.8v-1.8h1.8v1.8ZM80.4,200h-1.8v-1.8h1.8v1.8ZM80.4,202.5h-1.8v-1.8h1.8v1.8ZM80.4,205h-1.8v-1.8h1.8v1.8ZM82.9,205h-1.8v-1.8h1.8v1.8ZM85.4,205h-1.8v-1.8h1.8v1.8ZM87.9,205h-1.8v-1.8h1.8v1.8Z"/>
-      <path class="st15" d="M92.4,195h-1.8v-1.8h1.8v1.8ZM92.4,197.5h-1.8v-1.8h1.8v1.8ZM92.4,200h-1.8v-1.8h1.8v1.8ZM92.4,202.5h-1.8v-1.8h1.8v1.8ZM92.4,205h-1.8v-1.8h1.8v1.8ZM94.9,200h-1.8v-1.8h1.8v1.8ZM97.4,197.5h-1.8v-1.8h1.8v1.8ZM97.4,202.5h-1.8v-1.8h1.8v1.8ZM99.9,195h-1.8v-1.8h1.8v1.8ZM99.9,205h-1.8v-1.8h1.8v1.8Z"/>
-    </g>
-  </svg>
-</div>
+        <svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="46 155 69 140">
+          <g>
+            <g>
+              <rect class="st7" x="62.4" y="223.1" width="42.1" height="44"/>
+              <g id="avatar-eyes-open">
+                <rect class="st5" x="69.5" y="237.8" width="7" height="7.3"/>
+                <rect class="st5" x="90.5" y="237.8" width="7" height="7.3"/>
+              </g>
+              <rect class="st12" x="83.5" y="245.1" width="7" height="7.3"/>
+              <rect class="st8" x="62.4" y="245.1" width="7" height="7.3"/>
+              <rect class="st8" x="97.5" y="245.1" width="7" height="7.3"/>
+              <rect class="st1" x="104.5" y="223.1" width="7" height="44"/>
+              <rect class="st1" x="62.4" y="215.8" width="42.1" height="7.3"/>
+              <rect class="st0" x="48.4" y="230.5" width="7" height="36.7"/>
+              <rect class="st7" x="48.4" y="245.1" width="7" height="7.3"/>
+              <rect class="st7" x="104.5" y="245.1" width="7" height="7.3"/>
+              <rect class="st8" x="69.5" y="245.1" width="7" height="7.3"/>
+              <rect class="st13" x="76.5" y="252.5" width="14" height="7.3"/>
+              <rect class="st10" x="76.5" y="259.8" width="14" height="7.3"/>
+              <rect class="st2" x="55.4" y="230.5" width="7" height="36.7"/>
+              <rect class="st1" x="55.4" y="223.1" width="7" height="7.3"/>
+              <rect class="st1" x="69.5" y="208.5" width="28.1" height="7.3"/>
+              <rect class="st6" x="69.5" y="274.5" width="8.8" height="7.3"/>
+              <rect class="st6" x="90.2" y="274.5" width="7.4" height="7.3"/>
+              <rect class="st9" x="97.5" y="274.5" width="7" height="7.3"/>
+              <rect class="st9" x="62.4" y="274.5" width="7" height="7.3"/>
+            </g>
+            <rect class="st9" x="48.4" y="288" width="65.6" height="6.2"/>
+            <rect class="st9" x="54.4" y="281.8" width="53.7" height="6.2"/>
+            <rect class="st7" x="78.2" y="281.8" width="11.9" height="6.2"/>
+            <polyline class="st8" points="90.2 269.3 90.2 281.8 78.2 281.8 78.2 269.3 90.2 269.3"/>
+            <rect class="st7" x="69.5" y="267.1" width="28.1" height="7.3"/>
+          </g>
+          <g>
+            <g>
+              <path class="st11" d="M58.4,156v17.9h-5.1v-5h0s0,0,0,0v-5.9h0s0,0,0,0v-6.9h-6.9v18.8h6v5h-6v6.9h6.9v-5.9h6v-5.9h5.9v-5.9h0v-5.9h0v-6.9h-6.9Z"/>
+              <g>
+                <path class="st14" d="M82.2,156h-6.9v5.9h-5.9v12.9h5.9v5.9h6.9v-5.9h5.9v-5.9h0v-6.9h-5.9v-5.9ZM81.3,167.9v5.9h-5v-5h0v-5.9h5v5Z"/>
+                <path class="st3" d="M104.2,156v17.9h-5.1v-5h0v-5.9h0v-6.9h-6.9v18.8h6v5.9h12.8v-11.9h0v-5.9h0v-6.9h-6.9Z"/>
+              </g>
+            </g>
+            <polygon class="st4" points="112.3 205.2 112.3 193.3 108.4 193.3 108.4 189.3 52.9 189.3 52.9 193.3 48.9 193.3 48.9 205.2 52.8 205.2 52.8 209.2 52.9 209.2 56.9 209.2 56.9 213.1 60.9 213.1 60.9 217.1 72.8 217.1 72.8 213.1 68.8 213.1 68.8 209.2 76.7 209.2 108.4 209.2 108.4 205.2 112.3 205.2"/>
+          </g>
+          <g>
+            <path class="st15" d="M58.9,195h-1.8v-1.8h1.8v1.8ZM61.4,195h-1.8v-1.8h1.8v1.8ZM61.4,197.5h-1.8v-1.8h1.8v1.8ZM61.4,200h-1.8v-1.8h1.8v1.8ZM61.4,202.5h-1.8v-1.8h1.8v1.8ZM61.4,205h-1.8v-1.8h1.8v1.8ZM63.8,195h-1.8v-1.8h1.8v1.8Z"/>
+            <path class="st15" d="M68.4,197.5h-1.8v-1.8h1.8v1.8ZM68.4,200h-1.8v-1.8h1.8v1.8ZM68.4,202.5h-1.8v-1.8h1.8v1.8ZM68.4,205h-1.8v-1.8h1.8v1.8ZM70.9,195h-1.8v-1.8h1.8v1.8ZM70.9,200h-1.8v-1.8h1.8v1.8ZM73.4,195h-1.8v-1.8h1.8v1.8ZM73.4,200h-1.8v-1.8h1.8v1.8ZM75.9,197.5h-1.8v-1.8h1.8v1.8ZM75.9,200h-1.8v-1.8h1.8v1.8ZM75.9,202.5h-1.8v-1.8h1.8v1.8ZM75.9,205h-1.8v-1.8h1.8v1.8Z"/>
+            <path class="st15" d="M80.4,195h-1.8v-1.8h1.8v1.8ZM80.4,197.5h-1.8v-1.8h1.8v1.8ZM80.4,200h-1.8v-1.8h1.8v1.8ZM80.4,202.5h-1.8v-1.8h1.8v1.8ZM80.4,205h-1.8v-1.8h1.8v1.8ZM82.9,205h-1.8v-1.8h1.8v1.8ZM85.4,205h-1.8v-1.8h1.8v1.8ZM87.9,205h-1.8v-1.8h1.8v1.8Z"/>
+            <path class="st15" d="M92.4,195h-1.8v-1.8h1.8v1.8ZM92.4,197.5h-1.8v-1.8h1.8v1.8ZM92.4,200h-1.8v-1.8h1.8v1.8ZM92.4,202.5h-1.8v-1.8h1.8v1.8ZM92.4,205h-1.8v-1.8h1.8v1.8ZM94.9,200h-1.8v-1.8h1.8v1.8ZM97.4,197.5h-1.8v-1.8h1.8v1.8ZM97.4,202.5h-1.8v-1.8h1.8v1.8ZM99.9,195h-1.8v-1.8h1.8v1.8ZM99.9,205h-1.8v-1.8h1.8v1.8Z"/>
+          </g>
+        </svg>
+      </div>
+    </div>
 
     <script>
     /* ==========================================================================
@@ -1031,7 +1234,7 @@ Joins the specified channel.
         name: '#almada',
         path: 'you:portugal\\almada\\rui_pita',
         topic: 'say hello! The chatting is in the big window - purple f speech,',
-        houseBg: '#eeffa9',
+        houseBg: '#c5d17a',
         initialMessages: [
           { time: '14:32', user: 'rui', css: 'msg-user-rui', text: 'Ana: Boa! O que sugeres mudar no gráfico?' },
           { time: '14:32', user: 'ana', css: 'msg-user-ana', text: 'Tens toda a razão. Vou fazer essa alteração agora mesmo.' },
@@ -1042,7 +1245,7 @@ Joins the specified channel.
         name: '(home)rui_pita',
         path: 'you:portugal\\almada\\rui_pita',
         topic: 'Casa privada de Rui Pita — bem-vindo!',
-        houseBg: '#d9f2ff',
+        houseBg: '#b8e0d2',
         initialMessages: [
           { time: '14:35', user: 'sistema', css: 'msg-user-sys', text: 'Entraste na casa privada (home)rui_pita.' }
         ]
@@ -1051,7 +1254,7 @@ Joins the specified channel.
         name: '#cheers',
         path: 'you:portugal\\cheers',
         topic: 'Bar virtual Cheers — conversa livre e música',
-        houseBg: '#ffe5c4',
+        houseBg: '#e8cfa6',
         initialMessages: [
           { time: '14:40', user: 'sistema', css: 'msg-user-sys', text: 'Entraste no espaço público #cheers.' }
         ]
@@ -1069,7 +1272,7 @@ Joins the specified channel.
     let youPresentRoom = '#almada';
 
     /* ==========================================================================
-       2. COMPORTAMENTO AUTÓNOMO DO YOU NA CASA
+       2. COMPORTAMENTO AUTÓNOMO DO YOU NA CASA (3 POSES 26x32)
        ========================================================================== */
     let youState = {
       x: 68,
@@ -1171,11 +1374,17 @@ Joins the specified channel.
         const clickPercent = ((e.clientX - rect.left) / rect.width) * 100;
         youState.targetX = Math.max(8, Math.min(92, clickPercent));
         youState.action = 'walk';
+
+        const relX = Math.round(clickPercent);
+        const relY = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+        window.dispatchEvent(new CustomEvent('you:stage-click', {
+          detail: { x: relX, y: relY, room: openChannels[activeChannelIndex], user: userProfile.name || 'tu' }
+        }));
       });
     }
 
     /* ==========================================================================
-       3. PISCAR OS OLHOS NO LOGÓTIPO
+       3. PISCAR OS OLHOS NO LOGÓTIPO YOU TALK
        ========================================================================== */
     function scheduleLogoBlink() {
       const eyesOpen = document.getElementById('avatar-eyes-open');
@@ -1247,8 +1456,17 @@ Joins the specified channel.
         houseWrapper.style.backgroundColor = roomData.houseBg;
       }
 
-      document.querySelectorAll('#map-content .tree-item').forEach(item => {
+      document.querySelectorAll('#map-content .ascii-tree-row').forEach(item => {
         item.classList.toggle('active', item.getAttribute('data-room') === roomKey);
+      });
+
+      document.querySelectorAll('#irc-tree-menu .irc-item[data-action="channel"]').forEach(item => {
+        const isCurrent = item.getAttribute('data-value') === roomKey;
+        const statusEl = item.querySelector('.status');
+        if (statusEl) {
+          statusEl.textContent = isCurrent ? '[on]' : '';
+          statusEl.classList.toggle('off', !isCurrent);
+        }
       });
 
       renderChatMessages(roomKey);
@@ -1280,8 +1498,14 @@ Joins the specified channel.
     }
 
     function addChatMessage(user, text, roomKey = openChannels[activeChannelIndex]) {
+      if (botState.joins && user === 'sistema' && (text.includes('entrou na sala') || text.includes('saiu da sala'))) {
+        return;
+      }
+
       const now = new Date().toTimeString().slice(0, 5);
-      const userClass = user === 'sistema' ? 'msg-user-sys' : 'msg-user-rui';
+      let userClass = 'msg-user-rui';
+      if (user === 'sistema') userClass = 'msg-user-sys';
+      else if (user === 'BotSistema' || user === 'BotMod') userClass = 'msg-user-bot';
 
       if (!channelHistory[roomKey]) {
         channelHistory[roomKey] = [];
@@ -1297,8 +1521,29 @@ Joins the specified channel.
       addChatMessage('sistema', text);
     }
 
+    function exportCurrentChannelLog() {
+      const currentRoom = openChannels[activeChannelIndex];
+      const msgs = channelHistory[currentRoom] || [];
+      const lines = msgs.map(m => `[${m.time}] <${m.user}> ${m.text}`).join('\n');
+      const blob = new Blob([`=== LOG YOU IRC: ${currentRoom} ===\n\n${lines}`], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `you-${currentRoom.replace(/[^a-z0-9]/gi, '_')}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      addSystemMsg(`Histórico de ${currentRoom} exportado para ficheiro .txt.`);
+    }
+
+    window.youApp = {
+      getProfile: () => ({ ...userProfile }),
+      getCurrentRoom: () => openChannels[activeChannelIndex],
+      receiveRemoteMessage: (user, text, roomKey) => addChatMessage(user, text, roomKey),
+      addSystemMsg
+    };
+
     /* ==========================================================================
-       5. PERFIL DO UTILIZADOR & CRIAÇÃO DO YOU NO CHAT
+       5. PERFIL DO UTILIZADOR & CRIAÇÃO DO YOU NO CHAT (PALETAS COMPLETAS)
        ========================================================================== */
     const palettes = {
       hair: [
@@ -1336,7 +1581,7 @@ Joins the specified channel.
       userProfile = null;
     }
 
-    if (!userProfile) {
+    if (!userProfile || typeof userProfile.hairIdx !== 'number') {
       userProfile = {
         name: '',
         hairIdx: 0,
@@ -1351,10 +1596,10 @@ Joins the specified channel.
 
     function applyColorsToSvg(svgContainer) {
       if (!svgContainer) return;
-      const h = palettes.hair[userProfile.hairIdx];
-      const s = palettes.skin[userProfile.skinIdx];
-      const t = palettes.shirt[userProfile.shirtIdx];
-      const p = palettes.pants[userProfile.pantsIdx];
+      const h = palettes.hair[userProfile.hairIdx] || palettes.hair[0];
+      const s = palettes.skin[userProfile.skinIdx] || palettes.skin[0];
+      const t = palettes.shirt[userProfile.shirtIdx] || palettes.shirt[0];
+      const p = palettes.pants[userProfile.pantsIdx] || palettes.pants[0];
 
       svgContainer.querySelectorAll('.st2, #logo-head-slot .st1').forEach(el => el.style.fill = h.main);
       svgContainer.querySelectorAll('.st3, #logo-head-slot .st2').forEach(el => el.style.fill = h.mid);
@@ -1373,6 +1618,7 @@ Joins the specified channel.
 
     function applyUserAvatarColors() {
       applyColorsToSvg(document.getElementById('you-avatar'));
+      applyColorsToSvg(document.getElementById('logo-head-slot'));
       applyColorsToSvg(document.getElementById('chat-avatar-preview'));
     }
 
@@ -1386,6 +1632,7 @@ Joins the specified channel.
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
     }
+
     function resetUserProfile() {
       try {
         localStorage.removeItem('you_user_profile');
@@ -1467,7 +1714,7 @@ Joins the specified channel.
       buildSwatches('swatches-shirt', palettes.shirt, 'main', 'shirtIdx');
       buildSwatches('swatches-pants', palettes.pants, 'main', 'pantsIdx');
 
-      applyColorsToSvg(document.getElementById('chat-avatar-preview'));
+      applyUserAvatarColors();
       chat.scrollTop = chat.scrollHeight;
     }
 
@@ -1483,13 +1730,13 @@ Joins the specified channel.
           userProfile[profileKey] = idx;
           container.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
           btn.classList.add('selected');
-          applyColorsToSvg(document.getElementById('chat-avatar-preview'));
+          applyUserAvatarColors();
         };
         container.appendChild(btn);
       });
     }
 
-      function finishOnboarding() {
+    function finishOnboarding() {
       userProfile.completed = true;
       try {
         localStorage.setItem('you_user_profile', JSON.stringify(userProfile));
@@ -1506,8 +1753,121 @@ Joins the specified channel.
     }
 
     /* ==========================================================================
-       6. EVENTO DE TECLADO NO INPUT & JANELAS DE PM
+       6. EVENTO DE TECLADO NO INPUT, COMANDOS IRC & ÁRVORE DIREITA
        ========================================================================== */
+    const botState = {
+      moderador: true,
+      autoresposta: true,
+      logs: false,
+      som: true,
+      joins: false
+    };
+
+    const ignoredUsers = new Set();
+    let awayMessage = '';
+
+    function processChatCommandOrMessage(rawVal) {
+      const val = rawVal.trim();
+      if (!val) return;
+
+      const currentRoom = openChannels[activeChannelIndex];
+      const lower = val.toLowerCase();
+
+      if (lower === '/reset') {
+        resetUserProfile();
+        return;
+      }
+
+      if (lower === '/clear') {
+        channelHistory[currentRoom] = [];
+        renderChatMessages(currentRoom);
+        addSystemMsg('Histórico da sala limpo.');
+        return;
+      }
+
+      if (lower === '/away' || lower.startsWith('/away ')) {
+        const msg = val.slice(5).trim();
+        if (msg) {
+          awayMessage = msg;
+          addSystemMsg(`* Estás marcado como ausente (AWAY): "${awayMessage}"`);
+        } else {
+          awayMessage = '';
+          addSystemMsg('* Já não estás marcado como ausente.');
+        }
+        return;
+      }
+
+      if (lower.startsWith('/join ')) {
+        const targetRoom = val.slice(6).trim();
+        if (worldRooms[targetRoom]) {
+          enterChannel(targetRoom);
+        } else {
+          addSystemMsg(`Canal desconhecido: ${targetRoom}. Disponíveis: ${Object.keys(worldRooms).join(', ')}`);
+        }
+        return;
+      }
+
+      if (lower.startsWith('/ignore ')) {
+        const targetUser = val.slice(8).trim().toLowerCase();
+        if (targetUser) {
+          if (ignoredUsers.has(targetUser)) {
+            ignoredUsers.delete(targetUser);
+            addSystemMsg(`* Removeste ${targetUser} da lista de ignorados.`);
+          } else {
+            ignoredUsers.add(targetUser);
+            addSystemMsg(`* Utilizador ${targetUser} ignorado.`);
+          }
+        }
+        return;
+      }
+
+      if (lower.startsWith('/nick ')) {
+        const newNick = val.slice(6).trim().slice(0, 16);
+        if (newNick) {
+          const oldNick = userProfile.name || 'tu';
+          userProfile.name = newNick;
+          try { localStorage.setItem('you_user_profile', JSON.stringify(userProfile)); } catch (e) {}
+          addSystemMsg(`* ${oldNick} é agora conhecido como ${newNick}.`);
+        }
+        return;
+      }
+
+      if (lower.startsWith('/me ')) {
+        const actionText = val.slice(4).trim();
+        if (actionText) {
+          addSystemMsg(`* ${userProfile.name || 'tu'} ${actionText}`);
+        }
+        return;
+      }
+
+      if (botState.moderador && /(spam|http:\/\/)/i.test(val)) {
+        addChatMessage('BotMod', `⚠️ ${userProfile.name || 'tu'}, links não verificados estão bloqueados neste canal.`, currentRoom);
+        return;
+      }
+
+      addChatMessage(userProfile.name || 'tu', val, currentRoom);
+
+      if (youPresentRoom !== currentRoom || !youState.visible) {
+        if (!youArrivalTimer) {
+          scheduleYouArrival(currentRoom);
+        }
+      }
+
+      if (botState.autoresposta && val.startsWith('!')) {
+        setTimeout(() => {
+          if (lower === '!dado') {
+            const roll = Math.floor(Math.random() * 20) + 1;
+            addChatMessage('BotSistema', `🎲 ${userProfile.name || 'tu'} rolou 1d20 e saiu: ${roll}`, currentRoom);
+          } else if (lower === '!hora') {
+            const now = new Date().toLocaleTimeString('pt-PT');
+            addChatMessage('BotSistema', `🕒 Hora atual do servidor: ${now}`, currentRoom);
+          } else if (lower === '!regras') {
+            addChatMessage('BotSistema', `📜 Regras: Respeita os outros utilizadores e diverte-te no YOU!`, currentRoom);
+          }
+        }, 250);
+      }
+    }
+
     if (chatInput) {
       chatInput.addEventListener('keypress', function(e) {
         if (e.key === 'Enter' && this.value.trim() !== '') {
@@ -1527,59 +1887,150 @@ Joins the specified channel.
             return;
           }
 
-          /* É AQUI QUE ENTRA O /reset */
-          if (val.toLowerCase() === '/reset') {
-            resetUserProfile();
-            return;
-          }
-
-          const currentRoom = openChannels[activeChannelIndex];
-          addChatMessage(userProfile.name || 'tu', val, currentRoom);
-
-          if (youPresentRoom !== currentRoom || !youState.visible) {
-            if (!youArrivalTimer) {
-              scheduleYouArrival(currentRoom);
-            }
-          }
+          processChatCommandOrMessage(val);
         }
       });
     }
-
 
     /* ==========================================================================
-       6. EVENTO DE TECLADO NO INPUT & JANELAS DE PM
+       6.5 LÓGICA DE NAVEGAÇÃO POR TECLADO NA COLUNA DIREITA (ÁRVORE IRC)
        ========================================================================== */
-    if (chatInput) {
-      chatInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter' && this.value.trim() !== '') {
-          const val = this.value.trim();
-          this.value = '';
+    const ircTreeMenu = document.getElementById('irc-tree-menu');
+    let ircFocusedIndex = 0;
 
-          if (onboardingState === 'ask_name') {
-            userProfile.name = val.slice(0, 16);
-            onboardingState = 'customize';
-            this.placeholder = 'Escolhe as cores acima e clica em Entrar...';
-            renderAvatarCustomizerInChat();
-            return;
-          }
-
-          if (onboardingState === 'customize') {
-            appendRawSystemLine('Escolhe as cores do teu YOU acima e clica em "ENTRAR" para começar a falar.');
-            return;
-          }
-
-          const currentRoom = openChannels[activeChannelIndex];
-          addChatMessage(userProfile.name || 'tu', val, currentRoom);
-
-          if (youPresentRoom !== currentRoom || !youState.visible) {
-            if (!youArrivalTimer) {
-              scheduleYouArrival(currentRoom);
-            }
-          }
-        }
-      });
+    function getVisibleIrcNodes() {
+      if (!ircTreeMenu) return [];
+      return Array.from(ircTreeMenu.querySelectorAll('.irc-node:not(.hidden)'));
     }
 
+    function updateIrcFocus(newIndex) {
+      const visible = getVisibleIrcNodes();
+      if (visible.length === 0) return;
+
+      visible.forEach(node => node.classList.remove('focused'));
+      ircFocusedIndex = Math.max(0, Math.min(newIndex, visible.length - 1));
+
+      const target = visible[ircFocusedIndex];
+      target.classList.add('focused');
+      target.scrollIntoView({ block: 'nearest' });
+    }
+
+    function toggleIrcSection(sectionNode, forceState = null) {
+      const sectionId = sectionNode.dataset.section;
+      const isExpanded = sectionNode.dataset.expanded === 'true';
+      const nextState = forceState !== null ? forceState : !isExpanded;
+
+      sectionNode.dataset.expanded = nextState;
+
+      const children = ircTreeMenu.querySelectorAll(`.irc-item[data-parent="${sectionId}"]`);
+      children.forEach(child => {
+        child.classList.toggle('hidden', !nextState);
+      });
+
+      const footerBar = ircTreeMenu.querySelector(`.irc-footer-bar[data-parent="${sectionId}"]`);
+      if (footerBar) {
+        footerBar.classList.toggle('hidden', !nextState);
+      }
+    }
+
+    function activateIrcNode(node) {
+      if (node.classList.contains('irc-section')) {
+        toggleIrcSection(node);
+        return;
+      }
+
+      const action = node.dataset.action;
+      const value = node.dataset.value;
+
+      if (action === 'toggle') {
+        const botKey = node.dataset.bot;
+        const isOn = node.dataset.state === 'on';
+        const nextState = !isOn;
+        node.dataset.state = nextState ? 'on' : 'off';
+        if (botKey && botKey in botState) {
+          botState[botKey] = nextState;
+        }
+        const statusEl = node.querySelector('.status');
+        if (statusEl) {
+          statusEl.textContent = nextState ? '[ON]' : '[OFF]';
+          statusEl.classList.toggle('off', !nextState);
+        }
+        addSystemMsg(`Opção "${node.children[1].textContent.trim()}" alterada para ${nextState ? 'ON' : 'OFF'}.`);
+      } else if (action === 'export') {
+        exportCurrentChannelLog();
+      } else if (action === 'channel') {
+        enterChannel(value);
+      } else if (action === 'insert') {
+        if (chatInput) {
+          chatInput.value = value;
+          chatInput.focus();
+        }
+      } else if (action === 'run') {
+        processChatCommandOrMessage(value);
+      }
+    }
+
+    if (ircTreeMenu) {
+      ircTreeMenu.addEventListener('keydown', (e) => {
+        const visible = getVisibleIrcNodes();
+        const currentNode = visible[ircFocusedIndex];
+        if (!currentNode) return;
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          updateIrcFocus(ircFocusedIndex + 1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          updateIrcFocus(ircFocusedIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          if (currentNode.classList.contains('irc-section') && currentNode.dataset.expanded === 'false') {
+            toggleIrcSection(currentNode, true);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          if (currentNode.classList.contains('irc-section') && currentNode.dataset.expanded === 'true') {
+            toggleIrcSection(currentNode, false);
+          } else if (currentNode.classList.contains('irc-item')) {
+            const parentId = currentNode.dataset.parent;
+            const parentNode = ircTreeMenu.querySelector(`.irc-section[data-section="${parentId}"]`);
+            const parentIndex = visible.indexOf(parentNode);
+            if (parentIndex !== -1) updateIrcFocus(parentIndex);
+          }
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activateIrcNode(currentNode);
+        } else if (e.key === 'Escape') {
+          if (chatInput) chatInput.focus();
+        }
+      });
+
+      ircTreeMenu.addEventListener('click', (e) => {
+        const node = e.target.closest('.irc-node');
+        if (!node) return;
+        const visible = getVisibleIrcNodes();
+        updateIrcFocus(visible.indexOf(node));
+        activateIrcNode(node);
+      });
+
+      ircTreeMenu.addEventListener('focus', () => updateIrcFocus(ircFocusedIndex));
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        if (document.activeElement === ircTreeMenu) {
+          if (chatInput) chatInput.focus();
+        } else if (ircTreeMenu) {
+          ircTreeMenu.focus();
+          updateIrcFocus(ircFocusedIndex);
+        }
+      }
+    });
+
+    /* ==========================================================================
+       6.8 JANELAS FLUTUANTES DE MENSAGENS PRIVADAS (PM)
+       ========================================================================== */
     let zIndexCounter = 100;
 
     function openPM(username) {
@@ -1647,10 +2098,10 @@ Joins the specified channel.
     /* ==========================================================================
        7. ARRANQUE INICIAL
        ========================================================================== */
+    applyUserAvatarColors();
     if (!userProfile.completed) {
       startOnboardingWizard(false);
     } else {
-      applyUserAvatarColors();
       renderChatMessages('#almada');
     }
   </script>
