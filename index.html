@@ -245,11 +245,18 @@ font-family: var(--font-ui-light);
 #topic-bar {
       background-color: var(--bg-topic);
       color: var(--text-topic);
-      padding: 4px 0;
+      padding: 4px 10px;
       font-size: 16px;
       line-height: 1.1;
-      .msg-user-rui, .msg-user-ana, .msg-user-ze, .msg-user-sys {
-}
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+      margin-top: 4px;
+      border-top: 2px solid var(--border-sep);
+      border-bottom: 2px solid var(--border-sep);
+    }
+
       white-space: nowrap;
       overflow: hidden;
       flex-shrink: 0;
