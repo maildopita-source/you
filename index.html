@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YOU — Retro Pixel IRC Chat</title>
+    <!-- Fontes Pixel Art Retro: Tiny5 e VT323 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=VT323&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS para estrutura responsiva e utilitários -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --lime-bg: #c5d17a;
+            --lime-dark: #9ba84c;
+            --lime-light: #dce69c;
+            --topic-red: #cc1242;
+            --panel-bg: #181a14;
+            --panel-border: #3a402d;
+            --text-main: #e6ecd0;
+            --accent-green: #88b030;
+        }
+
+        * {
+            box-sizing: border-box;
+            image-rendering: pixelated;
+        }
+
+        body {
+            font-family: 'VT323', monospace;
+            background-color: #0e100c;
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        .font-tiny {
+            font-family: 'Tiny5', sans-serif;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Grelha LCD Pixelizada de 3px na sala verde-lima */
+        .lcd-room {
+            background-color: var(--lime-bg);
+            background-image: 
+                linear-gradient(to right, rgba(45, 55, 20, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(45, 55, 20, 0.14) 1px, transparent 1px);
+            background-size: 3px 3px;
+            box-shadow: inset 0 0 24px rgba(55, 65, 20, 0.45);
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* Efeito de brilho/scanline subtil */
+        .lcd-room::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.18), transparent 75%);
+            pointer-events: none;
+        }
+
+        /* Animação do texto na barra de tópico vermelha */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            background-color: var(--topic-red);
+            border-top: 2px solid #ff4777;
+            border-bottom: 2px solid #7a0724;
+        }
+
+        .marquee-text {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marqueeAnim 22s linear infinite;
+            text-shadow: 2px 2px 0px #590419;
+        }
+
+        .marquee-container:hover .marquee-text {
+            animation-play-state: paused;
+        }
+
+        @keyframes marqueeAnim {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-100%, 0); }
+        }
+
+        /* Scrollbars estilo retro */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #12140f;
+            border-left: 1px solid #2e3324;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4e5938;
+            border: 1px solid #88b030;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6d7d4e;
+        }
+
+        /* Animação de passos do Avatar */
+        @keyframes bobWalk {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .walking-bob {
+            animation: bobWalk 0.28s infinite steps(2);
+        }
+
+        /* Marcador de clique no chão */
+        @keyframes rippleClick {
+            0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+        }
+        .click-marker {
+            position: absolute;
+            width: 18px;
+            height: 10px;
+            border: 2px solid #2b3314;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: rippleClick 0.55s ease-out forwards;
+            z-index: 5;
+        }
+
+        /* Balão de fala sobre o avatar na sala */
+        .room-bubble {
+            position: absolute;
+            bottom: 105%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f4f7e4;
+            color: #181c0c;
+            border: 2px solid #222910;
+            padding: 2px 6px;
+            font-size: 14px;
+            line-height: 1.1;
+            white-space: nowrap;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 2px 2px 0px rgba(34, 41, 16, 0.4);
+            z-index: 30;
+        }
+        .room-bubble::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -4px;
+            border-width: 4px;
+            border-style: solid;
+            border-color: #222910 transparent transparent transparent;
+        }
+
+        /* Estilo Retro Bevel Buttons */
+        .retro-btn {
+            background: #272b1f;
+            border-top: 2px solid #485238;
+            border-left: 2px solid #485238;
+            border-right: 2px solid #10120c;
+            border-bottom: 2px solid #10120c;
+            transition: transform 0.05s;
+        }
+        .retro-btn:active, .retro-btn.active {
+            background: #363d29;
+            border-top: 2px solid #10120c;
+            border-left: 2px solid #10120c;
+            border-right: 2px solid #485238;
+            border-bottom: 2px solid #485238;
+        }
+
+        /* Foco na árvore IRC (F2) */
+        .tree-focused {
+            outline: 2px dashed #c5d17a;
+            outline-offset: -3px;
+            background-color: #1d2117 !important;
+        }
+        .tree-item-selected {
+            background-color: #c5d17a;
+            color: #14170e;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-1 sm:p-2 md:p-3">
+
+    <!-- CONTAINER PRINCIPAL DA APLICAÇÃO -->
+    <div id="app-shell" class="w-full max-w-[1400px] mx-auto flex flex-col h-[calc(100vh-1rem)] sm:h-[calc(100vh-1.5rem)] border-2 border-[#485238] bg-[#14170f] shadow-2xl rounded-sm overflow-hidden">
+
+        <!-- 1) TOPO: SALA VERDE-LIMA (#c5d17a) COM GRELHA LCD 3PX, MÓVEIS SVG E AVATAR -->
+            <header id="house-wrapper" style="height: 180px; background-color: #c5d17a; border-bottom: 4px solid #8c2323; position: relative; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; flex-shrink: 0; box-shadow: inset 0 18px 28px rgba(0,0,0,0.35), inset 14px 0 20px rgba(0,0,0,0.2), inset -14px 0 20px rgba(0,0,0,0.2);">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; z-index: 10; gap: 8px;">
+        <button id="btn-prev-channel" class="font-tiny text-2xl text-[#6d2d52] hover:text-[#b8332a] cursor-pointer">&lt;</button>
+        <div style="flex: 1; overflow: hidden; white-space: nowrap;">
+          <div class="marquee-text font-tiny text-2xl text-[#6d2d52]" id="room-title-badge">
+            #almada <span class="text-base text-[#2b2b26] ml-3">you:portugal\almada\rui_pita</span>
+          </div>
+        </div>
+        <button id="toggle-customizer-btn" class="bg-[#252b14] text-[#dce69c] px-2 py-0.5 text-xs font-tiny border border-[#657536] cursor-pointer">🎨 AVATAR</button>
+        <button id="btn-next-channel" class="font-tiny text-2xl text-[#6d2d52] hover:text-[#b8332a] cursor-pointer">&gt;</button>
+      </div>
+
+      <div id="house-stage" style="flex: 1; position: relative; width: 100%; cursor: pointer; overflow: hidden;" title="Clica para mover o YOU pela sala">
+        <!-- Os teus móveis originais -->
+        <svg id="house-furniture" style="position: absolute; bottom: 0; left: 24%; width: 280px; height: 135px; pointer-events: none;" viewBox="0 0 280 135" shape-rendering="crispEdges">
+          <rect x="10" y="96" width="38" height="6" fill="#6b4423"/>
+          <rect x="26" y="102" width="6" height="27" fill="#6b4423"/>
+          <rect x="14" y="129" width="30" height="6" fill="#4a2e16"/>
+          <rect x="18" y="76" width="14" height="20" fill="#3a66d6"/>
+          <rect x="28" y="76" width="6" height="20" fill="#7aa2f7"/>
+          <rect x="104" y="25" width="62" height="110" fill="#1a6f5f"/>
+          <rect x="110" y="31" width="50" height="104" fill="#592e46"/>
+          <rect x="110" y="31" width="50" height="5" fill="#3d1e30"/>
+          <rect x="118" y="75" width="6" height="14" fill="#c0c5ce"/>
+          <rect x="118" y="89" width="6" height="6" fill="#2b2d30"/>
+          <rect x="188" y="38" width="40" height="46" fill="#1a6f5f"/>
+          <rect x="188" y="38" width="40" height="40" fill="#5c6b73"/>
+          <rect x="194" y="44" width="12" height="28" fill="#ffffff"/>
+          <rect x="210" y="44" width="12" height="28" fill="#ffffff"/>
+          <rect x="200" y="50" width="6" height="6" fill="#181c14"/>
+          <rect x="203" y="56" width="3" height="8" fill="#181c14"/>
+        </svg>
+
+        <!-- O teu YOU original (3 poses) -->
+        
+          <div id="avatar-speech-bubble" class="room-bubble hidden font-vt">Olá!</div>
+         <!-- O teu YOU original posicionado no chão da sala -->
+        
+          <div id="avatar-speech-bubble" class="room-bubble hidden font-vt">Olá!</div>
+          <svg id="you-avatar" style="width: 65px; height: 80px; display: block;" viewBox="-4 0 26 32" shape-rendering="crispEdges">
+            <style>
+              #you-avatar .st0 { fill: #763737; }
+              #you-avatar .st1 { fill: #dcc007; }
+              #you-avatar .st2 { fill: #b06a1c; }
+              #you-avatar .st3 { fill: #a64600; }
+              #you-avatar .st4 { fill: #cc9e6b; }
+              #you-avatar .st5 { fill: #6f7745; }
+              #you-avatar .st6 { fill: #1a1b16; }
+              #you-avatar .st7 { fill: #fdc9b5; }
+              #you-avatar .st8 { fill: #ff9b80; }
+              #you-avatar .st9 { fill: #1a6f5f; }
+              #you-avatar .st10 { fill: #cf4d11; }
+              #you-avatar .st11 { fill: #e8ebe2; }
+              #you-avatar .st12 { fill: #2b473a; }
+              #you-avatar .st13 { fill: #de855c; }
+              #you-avatar .st14 { fill: #fefefe; }
+            </style>
+            <rect class="st7" x="4" y="4" width="12" height="12"/>
+            <rect class="st6" x="6" y="8" width="2" height="2"/>
+            <rect class="st6" x="14" y="8" width="2" height="2"/>
+            <rect class="st13" x="10" y="10" width="2" height="2"/>
+            <rect class="st8" x="4" y="10" width="2" height="2"/>
+            <rect class="st2" x="16" y="4" width="2" height="12"/>
+            <rect class="st2" x="4" y="2" width="12" height="2"/>
+            <rect class="st4" x="4" width="12" height="2"/>
+            <rect class="st3" x="2" y="2" width="2" height="14"/>
+            <rect class="st0" y="6" width="2" height="10"/>
+            <rect class="st7" y="10" width="2" height="2"/>
+            <rect class="st7" x="16" y="10" width="2" height="2"/>
+            <rect class="st8" x="6" y="10" width="2" height="2"/>
+            <rect class="st8" x="14" y="10" width="2" height="2"/>
+            <rect class="st4" x="2" width="2" height="2"/>
+            <rect class="st0" y="2" width="2" height="4"/>
+            <rect class="st9" x="2" y="16" width="14" height="8"/>
+            <rect class="st7" x="4" y="16" width="10" height="2"/>
+            <rect class="st9" x="4" y="16" width="2" height="4"/>
+            <rect class="st7" x="8" y="18" width="4" height="2"/>
+            <rect class="st12" x="2" y="16" width="4" height="2"/>
+            <rect class="st12" x="6" y="18" width="2" height="2"/>
+            <rect class="st11" x="8" y="18" width="4" height="2"/>
+            <rect class="st6" x="2" y="24" width="14" height="2"/>
+            <rect class="st13" x="6" y="16" width="8" height="2"/>
+            <rect class="st11" x="10" y="20" width="2" height="2"/>
+            <rect class="st9" x="16" y="18" width="2" height="4"/>
+            <rect class="st9" y="18" width="2" height="4"/>
+            <rect class="st7" x="16" y="22" width="2" height="2"/>
+            <rect class="st7" y="22" width="2" height="2"/>
+            <rect class="st1" x="10" y="24" width="2" height="2"/>
+            <rect class="st5" x="2" y="26" width="14" height="2"/>
+            <rect class="st5" x="2" y="28" width="4" height="2"/>
+            <rect class="st5" x="12" y="28" width="4" height="2"/>
+            <rect class="st6" x="2" y="30" width="6" height="2"/>
+            <rect class="st6" x="12" y="30" width="6" height="2"/>
+            <rect class="st14" x="8" y="12" width="4" height="2"/>
+            <rect class="st10" x="8" y="14" width="4" height="2"/>
+          </svg>
+        </div>
+
+      <!-- Grelha LCD 3px por cima da sala -->
+      <div style="position: absolute; inset: 0; pointer-events: none; z-index: 20; background-image: linear-gradient(to right, rgba(0,0,0,0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.13) 1px, transparent 1px); background-size: 3px 3px;"></div>
+    </header>
+
+
+        <!-- 2) BARRA DE TÓPICO VERMELHA (#cc1242) COM TEXTO ANIMADO -->
+        <div class="marquee-container w-full h-7 sm:h-8 flex items-center shrink-0 z-20">
+            <div class="bg-[#8f092c] text-[#ffe3ea] font-tiny text-xs sm:text-sm px-2.5 h-full flex items-center border-r border-[#ff4d7c] z-10 shrink-0">
+                TOPIC
+            </div>
+            <div class="flex-1 overflow-hidden">
+                <div id="topic-marquee-text" class="marquee-text font-vt text-base sm:text-lg text-white tracking-wide">
+                    *** Bem-vindo à rede YOU TALK! Clica na sala verde para caminhar • Usa /nick, /me, /clear • Triggers: !dado, !hora • Prime F2 para navegar na Árvore IRC por teclado ***
+                </div>
+            </div>
+        </div>
+
+        <!-- 3) CORPO DIVIDIDO EM 3 COLUNAS -->
+        <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-0 overflow-hidden bg-[#161911]">
+
+            <!-- COLUNA ESQUERDA: USERS, MAP, INFO + LOGÓTIPO PIXEL "YOU TALK" NO CANTO INFERIOR ESQUERDO -->
+            <aside class="lg:col-span-3 border-b lg:border-b-0 lg:border-r-2 border-[#363d29] flex flex-col justify-between bg-[#181c13] min-h-[150px] lg:min-h-0 overflow-hidden">
+                
+                <!-- Abas USERS | MAP | INFO -->
+                <div class="flex flex-col flex-1 min-h-0">
+                    <div class="grid grid-cols-3 border-b-2 border-[#363d29] bg-[#12140e] shrink-0">
+                        <button data-left-tab="users" class="left-tab-btn retro-btn active py-1.5 text-xs sm:text-sm font-tiny text-[#dce69c] cursor-pointer">
+                            USERS (<span id="user-count-badge">4</span>)
+                        </button>
+                        <button data-left-tab="map" class="left-tab-btn retro-btn py-1.5 text-xs sm:text-sm font-tiny text-[#9ba880] cursor-pointer">
+                            MAP
+                        </button>
+                        <button data-left-tab="info" class="left-tab-btn retro-btn py-1.5 text-xs sm:text-sm font-tiny text-[#9ba880] cursor-pointer">
+                            INFO
+                        </button>
+                    </div>
+
+                    <!-- Conteúdo Dinâmico das Abas da Esquerda -->
+                    <div class="p-2.5 overflow-y-auto flex-1 text-base sm:text-lg leading-snug">
+                        
+                        <!-- PAINEL USERS -->
+                        <div id="left-panel-users" class="space-y-1.5">
+                            <div class="text-xs font-tiny text-[#88966c] uppercase tracking-wider mb-1">Online nesta sala:</div>
+                            <ul id="users-list" class="space-y-1 font-vt text-lg">
+                                <!-- Preenchido via JS -->
+                            </ul>
+                        </div>
+
+                        <!-- PAINEL MAP (Mini-radar da sala LCD) -->
+                        <div id="left-panel-map" class="hidden space-y-2">
+                            <div class="text-xs font-tiny text-[#88966c] uppercase tracking-wider">Radar LCD 2D:</div>
+                            <div id="mini-radar" class="w-full h-28 bg-[#242b16] border-2 border-[#566634] relative rounded-sm overflow-hidden">
+                                <!-- Grelha do radar -->
+                                <div class="absolute inset-0 opacity-25" style="background-image: linear-gradient(#c5d17a 1px, transparent 1px), linear-gradient(90deg, #c5d17a 1px, transparent 1px); background-size: 12px 12px;"></div>
+                                <!-- Móveis no radar -->
+                                <div class="absolute left-2 bottom-2 w-8 h-4 bg-[#657536] border border-[#9bb058]" title="Sofá"></div>
+                                <div class="absolute right-2 bottom-2 w-6 h-5 bg-[#657536] border border-[#9bb058]" title="Terminal"></div>
+                                <!-- Ponto do utilizador -->
+                                <div id="radar-user-dot" class="w-2.5 h-2.5 bg-[#cc1242] border border-white absolute transform -translate-x-1/2 -translate-y-1/2 transition-all duration-150" style="left: 50%; top: 72%;"></div>
+                            </div>
+                            <p class="text-sm text-[#a6b588]">Clica em qualquer ponto da sala verde no topo para mover o teu avatar.</p>
+                        </div>
+
+                        <!-- PAINEL INFO -->
+                        <div id="left-panel-info" class="hidden space-y-2 text-sm sm:text-base text-[#c4d1a7]">
+                            <div class="text-xs font-tiny text-[#c5d17a]">SOBRE A REDE YOU</div>
+                            <p>Cliente IRC gráfico híbrido inspirado nos chats pixel art clássicos e terminais monocromáticos LCD.</p>
+                            <div class="bg-[#11140d] p-2 border border-[#2f3622] rounded-sm space-y-1 text-sm">
+                                <div class="text-[#c5d17a] font-tiny text-xs">COMANDOS & TRIGGERS:</div>
+                                <div><span class="text-[#ff5983]">/nick Nome</span> — Muda o teu nick</div>
+                                <div><span class="text-[#ff5983]">/me ação</span> — Emote na sala</div>
+                                <div><span class="text-[#ff5983]">/clear</span> — Limpa o chat</div>
+                                <div><span class="text-[#9ae63c]">!dado</span> — Lança um D20</div>
+                                <div><span class="text-[#9ae63c]">!hora</span> — Hora atual do servidor</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- LOGÓTIPO PIXEL "YOU TALK" NO CANTO INFERIOR ESQUERDO -->
+                <div class="p-2.5 border-t-2 border-[#2f3622] bg-[#12150e] flex items-center gap-3 shrink-0">
+                    <!-- Emblema SVG Pixel Art -->
+                    <svg class="w-10 h-10 shrink-0" viewBox="0 0 20 20" shape-rendering="crispEdges">
+                        <rect x="0" y="0" width="20" height="20" fill="#c5d17a"/>
+                        <rect x="1" y="1" width="18" height="18" fill="#1c2112"/>
+                        <rect x="3" y="3" width="14" height="10" fill="#cc1242"/>
+                        <rect x="6" y="13" width="4" height="3" fill="#cc1242"/>
+                        <rect x="5" y="16" width="2" height="2" fill="#cc1242"/>
+                        <!-- Olhos pixel no logo -->
+                        <rect x="6" y="6" width="2" height="3" fill="#ffffff"/>
+                        <rect x="12" y="6" width="2" height="3" fill="#ffffff"/>
+                    </svg>
+                    <div class="leading-none">
+                        <div class="font-tiny text-xl sm:text-2xl tracking-wider text-[#c5d17a] drop-shadow-[2px_2px_0px_#000]">
+                            YOU <span class="text-[#cc1242]">TALK</span>
+                        </div>
+                        <div class="font-vt text-xs text-[#7e8c64] tracking-widest">PIXEL IRC v2.6</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- COLUNA CENTRO: CHAT EM TEMPO REAL + ASSISTENTE DE CORES DO AVATAR + CAIXA "say:" -->
+            <section class="lg:col-span-6 flex flex-col min-h-0 bg-[#14170f] relative">
+                
+                <!-- Assistente de Personalização de Cores do Avatar (Expansível) -->
+                <div id="avatar-customizer-drawer" class="hidden bg-[#1e2416] border-b-2 border-[#4d5936] p-2.5 shrink-0 z-10 shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-tiny text-xs sm:text-sm text-[#c5d17a]">ASSISTENTE DE CORES DO AVATAR</span>
+                        <button id="close-customizer-btn" class="text-xs font-tiny text-[#ff5983] hover:underline cursor-pointer">[FECHAR X]</button>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+                        <label class="flex flex-col bg-[#14180f] p-1.5 border border-[#384227] rounded-sm">
+                            <span class="text-xs text-[#9ba880] font-tiny mb-1">CABELO</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-hair" value="#2b1e16" class="w-7 h-6 bg-transparent border-0 cursor-pointer">
+                                <span id="hex-hair" class="text-xs text-[#dce69c]">#2B1E16</span>
+                            </div>
+                        </label>
+                        <label class="flex flex-col bg-[#14180f] p-1.5 border border-[#384227] rounded-sm">
+                            <span class="text-xs text-[#9ba880] font-tiny mb-1">PELE</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-skin" value="#f2c29b" class="w-7 h-6 bg-transparent border-0 cursor-pointer">
+                                <span id="hex-skin" class="text-xs text-[#dce69c]">#F2C29B</span>
+                            </div>
+                        </label>
+                        <label class="flex flex-col bg-[#14180f] p-1.5 border border-[#384227] rounded-sm">
+                            <span class="text-xs text-[#9ba880] font-tiny mb-1">CAMISOLA</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-shirt" value="#cc1242" class="w-7 h-6 bg-transparent border-0 cursor-pointer">
+                                <span id="hex-shirt" class="text-xs text-[#dce69c]">#CC1242</span>
+                            </div>
+                        </label>
+                        <label class="flex flex-col bg-[#14180f] p-1.5 border border-[#384227] rounded-sm">
+                            <span class="text-xs text-[#9ba880] font-tiny mb-1">CALÇAS</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="color-pants" value="#293859" class="w-7 h-6 bg-transparent border-0 cursor-pointer">
+                                <span id="hex-pants" class="text-xs text-[#dce69c]">#293859</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex gap-1.5">
+                            <button type="button" id="preset-retro-btn" class="retro-btn px-2 py-0.5 text-xs font-tiny text-[#c5d17a] cursor-pointer">Preset LCD</button>
+                            <button type="button" id="preset-cyber-btn" class="retro-btn px-2 py-0.5 text-xs font-tiny text-[#ff6b93] cursor-pointer">Preset Cyber</button>
+                            <button type="button" id="random-avatar-btn" class="retro-btn px-2 py-0.5 text-xs font-tiny text-[#9ae63c] cursor-pointer">Aleatório 🎲</button>
+                        </div>
+                        <span class="text-xs text-[#88966c]">As cores refletem-se de imediato na sala!</span>
+                    </div>
+                </div>
+
+                <!-- Área de Mensagens do Chat em Tempo Real -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-3 space-y-1.5 font-vt text-lg sm:text-xl leading-tight select-text">
+                    <!-- Mensagens injetadas dinamicamente -->
+                </div>
+
+                <!-- Barra de Estado / Atalhos rápidos acima do input -->
+                <div class="px-2.5 py-1 bg-[#191d13] border-t border-[#2d3322] flex items-center justify-between text-xs text-[#8a996e] shrink-0">
+                    <div class="flex items-center gap-2 overflow-x-auto">
+                        <span>Canal: <strong id="active-channel-label" class="text-[#c5d17a]">#geral</strong></span>
+                        <span class="hidden sm:inline">|</span>
+                        <button type="button" data-quick-cmd="!dado" class="quick-cmd-btn hover:text-[#c5d17a] cursor-pointer">[!dado]</button>
+                        <button type="button" data-quick-cmd="!hora" class="quick-cmd-btn hover:text-[#c5d17a] cursor-pointer">[!hora]</button>
+                        <button type="button" data-quick-cmd="/me acena para todos!" class="quick-cmd-btn hover:text-[#c5d17a] cursor-pointer">[/me]</button>
+                    </div>
+                    <span class="font-tiny text-[11px] text-[#6d7a56] shrink-0">F2: Árvore IRC</span>
+                </div>
+
+                <!-- Caixa de Entrada "say:" -->
+                <form id="chat-form" class="p-2 bg-[#11140d] border-t-2 border-[#363d29] flex items-center gap-2 shrink-0">
+                    <label for="chat-input" class="font-tiny text-sm sm:text-base text-[#c5d17a] bg-[#24291c] px-2.5 py-1.5 border border-[#495438] rounded-sm shrink-0">
+                        say:
+                    </label>
+                    <input 
+                        type="text" 
+                        id="chat-input" 
+                        autocomplete="off"
+                        placeholder="Escreve uma mensagem, /comando ou !trigger..." 
+                        class="flex-1 bg-[#1b2015] text-[#eef5d8] placeholder-[#5e6b48] font-vt text-lg sm:text-xl px-3 py-1 border-2 border-[#363d29] focus:border-[#c5d17a] focus:outline-none rounded-sm"
+                    >
+                    <button type="submit" class="retro-btn px-3 sm:px-4 py-1.5 font-tiny text-xs sm:text-sm text-[#c5d17a] hover:text-white cursor-pointer shrink-0">
+                        ENVIAR
+                    </button>
+                </form>
+            </section>
+
+            <!-- COLUNA DIREITA: ÁRVORE IRC NAVEGÁVEL POR TECLADO (F2, SETAS, ENTER) -->
+            <aside id="irc-tree-panel" tabindex="0" class="lg:col-span-3 border-t-2 lg:border-t-0 lg:border-l-2 border-[#363d29] bg-[#181c13] flex flex-col min-h-[160px] lg:min-h-0 overflow-hidden focus:outline-none">
+                
+                <div class="p-2 bg-[#12140e] border-b-2 border-[#363d29] flex items-center justify-between shrink-0">
+                    <span class="font-tiny text-xs sm:text-sm text-[#c5d17a]">IRC NETWORK TREE</span>
+                    <span id="f2-indicator" class="font-tiny text-[11px] px-1.5 py-0.5 bg-[#262b1d] text-[#9ba880] border border-[#3f4730] rounded-sm">
+                        [F2] NAVEGAR
+                    </span>
+                </div>
+
+                <!-- Árvore de Navegação (Canais, Comandos, Triggers, Bots) -->
+                <div id="irc-tree-list" class="flex-1 overflow-y-auto p-2 space-y-0.5 font-vt text-lg">
+                    <!-- Renderizado via JS -->
+                </div>
+
+                <!-- Rodapé de Ajuda de Teclado -->
+                <div class="p-2 bg-[#12140e] border-t border-[#2d3322] text-xs text-[#88966c] font-vt leading-tight shrink-0">
+                    <div><span class="text-[#c5d17a] font-tiny">F2</span> Focar Árvore • <span class="text-[#c5d17a] font-tiny">↑/↓</span> Mover</div>
+                    <div><span class="text-[#c5d17a] font-tiny">←/→</span> Dobrar • <span class="text-[#c5d17a] font-tiny">ENTER</span> Executar</div>
+                </div>
+            </aside>
+
+        </main>
+    </div>
+
+    <!-- LÓGICA DA APLICAÇÃO RETRO PIXEL IRC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- ESTADO DA APLICAÇÃO ---
+            const state = {
+                nickname: 'Guest_' + Math.floor(100 + Math.random() * 899),
+                activeChannel: '#geral',
+                avatarPos: { x: 50, y: 72 }, // percentagens na sala
+                targetPos: { x: 50, y: 72 },
+                isWalking: false,
+                colors: {
+                    hair: '#2b1e16',
+                    skin: '#f2c29b',
+                    shirt: '#cc1242',
+                    pants: '#293859'
+                },
+                channels: {
+                    '#geral': {
+                        topic: '*** Bem-vindo à rede YOU TALK! Clica na sala verde para caminhar • Usa /nick, /me, /clear • Triggers: !dado, !hora • Prime F2 para navegar na Árvore IRC por teclado ***',
+                        messages: []
+                    },
+                    '#pixel-art': {
+                        topic: '*** #pixel-art — Partilha sprites, paletas LCD de 4 tons e dicas de animação 16x16! ***',
+                        messages: []
+                    },
+                    '#retro-dev': {
+                        topic: '*** #retro-dev — Programação em BASIC, Assembly, JS e motores 2D clássicos! ***',
+                        messages: []
+                    },
+                    '#arcade': {
+                        topic: '*** #arcade — Desafios de high-score! Experimenta lançar !dado para testar a tua sorte ***',
+                        messages: []
+                    }
+                },
+                bots: [
+                    { id: 'bot-sysop', name: '@SysOp_Bot', role: 'Admin', color: '#cc1242', x: 24, y: 66, hair: '#111111', shirt: '#3b4d1d' },
+                    { id: 'bot-pixel', name: '+PixelCat', role: 'Bot Arte', color: '#9ae63c', x: 74, y: 68, hair: '#d97724', shirt: '#2b5876' },
+                    { id: 'bot-dice', name: '%DiceMaster', role: 'Jogos', color: '#f5b041', x: 62, y: 80, hair: '#5e3370', shirt: '#8c2d19' }
+                ],
+                // Estrutura da Árvore IRC navegável por teclado
+                treeNodes: [
+                    { id: 'cat-channels', type: 'category', label: '▼ CANAIS (#)', expanded: true, children: [
+                        { id: 'ch-geral', type: 'channel', label: '#geral', value: '#geral' },
+                        { id: 'ch-pixel', type: 'channel', label: '#pixel-art', value: '#pixel-art' },
+                        { id: 'ch-retro', type: 'channel', label: '#retro-dev', value: '#retro-dev' },
+                        { id: 'ch-arcade', type: 'channel', label: '#arcade', value: '#arcade' }
+                    ]},
+                    { id: 'cat-commands', type: 'category', label: '▼ COMANDOS (/)', expanded: true, children: [
+                        { id: 'cmd-me', type: 'command', label: '/me (ação)', insert: '/me ' },
+                        { id: 'cmd-nick', type: 'command', label: '/nick (mudar nome)', insert: '/nick ' },
+                        { id: 'cmd-clear', type: 'command', label: '/clear (limpar chat)', exec: '/clear' }
+                    ]},
+                    { id: 'cat-triggers', type: 'category', label: '▼ TRIGGERS (!)', expanded: true, children: [
+                        { id: 'trg-dado', type: 'trigger', label: '!dado (rolar D20)', exec: '!dado' },
+                        { id: 'trg-hora', type: 'trigger', label: '!hora (relógio)', exec: '!hora' }
+                    ]},
+                    { id: 'cat-bots', type: 'category', label: '▼ BOTS ATIVOS', expanded: true, children: [
+                        { id: 'bot-1', type: 'bot', label: '@SysOp_Bot (Ajuda)', botName: 'SysOp_Bot' },
+                        { id: 'bot-2', type: 'bot', label: '+PixelCat (Dica Pixel)', botName: 'PixelCat' },
+                        { id: 'bot-3', type: 'bot', label: '%DiceMaster (Sorte)', botName: 'DiceMaster' }
+                    ]}
+                ],
+                selectedTreeIndex: 1,
+                isTreeFocused: false
+            };
+
+            // --- ELEMENTOS DOM ---
+            const pixelRoom = document.getElementById('house-stage');
+            const userAvatarEntity = document.getElementById('user-avatar-entity');
+            const avatarSpriteWrapper = document.getElementById('you-avatar');
+            const avatarNametag = document.createElement('div');
+            const avatarSpeechBubble = document.getElementById('avatar-speech-bubble');
+            const coordsBadge = document.createElement('span');
+            const roomTitleBadge = document.getElementById('room-title-badge');
+            const topicMarqueeText = document.getElementById('topic-marquee-text');
+            const roomBotsLayer = document.createElement('div');
+            const radarUserDot = document.getElementById('radar-user-dot');
+
+            const chatMessages = document.getElementById('chat-messages');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+            const activeChannelLabel = document.getElementById('active-channel-label');
+
+            const usersList = document.getElementById('users-list');
+            const userCountBadge = document.getElementById('user-count-badge');
+
+            const ircTreePanel = document.getElementById('irc-tree-panel');
+            const ircTreeList = document.getElementById('irc-tree-list');
+            const f2Indicator = document.getElementById('f2-indicator');
+
+            // Customizer DOM
+            const toggleCustomizerBtn = document.getElementById('toggle-customizer-btn');
+            const closeCustomizerBtn = document.getElementById('close-customizer-btn');
+            const customizerDrawer = document.getElementById('avatar-customizer-drawer');
+            const colorHairInput = document.getElementById('color-hair');
+            const colorSkinInput = document.getElementById('color-skin');
+            const colorShirtInput = document.getElementById('color-shirt');
+            const colorPantsInput = document.getElementById('color-pants');
+
+            let speechTimeout = null;
+
+            function getTimestamp() {
+                const now = new Date();
+                return now.toTimeString().slice(0, 5);
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            function renderRoomBots() {}
+
+            function updateAvatarAppearance() {
+                document.querySelectorAll('#you-avatar .st2').forEach(el => el.style.fill = state.colors.hair);
+                document.querySelectorAll('#you-avatar .st7').forEach(el => el.style.fill = state.colors.skin);
+                document.querySelectorAll('#you-avatar .st9').forEach(el => el.style.fill = state.colors.shirt);
+                document.querySelectorAll('#you-avatar .st5').forEach(el => el.style.fill = state.colors.pants);
+            }
+
+            function showRoomBubble(text) {
+                if (!avatarSpeechBubble) return;
+                avatarSpeechBubble.textContent = text;
+                avatarSpeechBubble.classList.remove('hidden');
+                clearTimeout(speechTimeout);
+                speechTimeout = setTimeout(() => {
+                    avatarSpeechBubble.classList.add('hidden');
+                }, 4200);
+            }
+
+            // Clique na casa para caminhar horizontalmente no chão
+            if (pixelRoom) {
+                pixelRoom.addEventListener('click', (e) => {
+                    const rect = pixelRoom.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const pctX = Math.max(8, Math.min(92, (clickX / rect.width) * 100));
+
+                    state.targetPos = { x: pctX, y: 72 };
+                    state.isWalking = true;
+                    if (avatarSpriteWrapper) avatarSpriteWrapper.classList.add('walking-bob');
+                });
+            }
+
+            function roomMovementLoop() {
+                if (state.isWalking && userAvatarEntity) {
+                    const dx = state.targetPos.x - state.avatarPos.x;
+
+                    if (Math.abs(dx) < 0.6) {
+                        state.avatarPos.x = state.targetPos.x;
+                        state.isWalking = false;
+                        if (avatarSpriteWrapper) avatarSpriteWrapper.classList.remove('walking-bob');
+                    } else {
+                        const speed = dx > 0 ? 0.65 : -0.65;
+                        state.avatarPos.x += speed;
+
+                        if (avatarSpriteWrapper) {
+                            avatarSpriteWrapper.style.transform = dx < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+                        }
+                    }
+
+                    userAvatarEntity.style.left = state.avatarPos.x.toFixed(2) + '%';
+
+                    if (radarUserDot) {
+                        radarUserDot.style.left = state.avatarPos.x + '%';
+                    }
+                }
+                requestAnimationFrame(roomMovementLoop);
+            }
+
+            // --- FUNÇÕES DE UTILIDADE & TEMPO ---
+            function getTimestamp() {
+                const now = new Date();
+                return now.toTimeString().slice(0, 5);
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // --- 1) RENDERIZAÇÃO DA SALA & MOVIMENTO DO AVATAR ---
+            function renderRoomBots() {
+                roomBotsLayer.innerHTML = '';
+                state.bots.forEach(bot => {
+                    const el = document.createElement('div');
+                    el.className = 'absolute z-10 flex flex-col items-center';
+                    el.style.left = bot.x + '%';
+                    el.style.top = bot.y + '%';
+                    el.style.transform = 'translate(-50%, -85%)';
+                    el.innerHTML = `
+                        <div class="text-[11px] font-tiny text-[#1c210d] bg-[#c5d17a]/90 px-1 border border-[#4c5922] mb-0.5 whitespace-nowrap">
+                            ${bot.name}
+                        </div>
+                        <svg class="w-9 h-11 sm:w-11 sm:h-13" viewBox="0 0 16 20" shape-rendering="crispEdges">
+                            <rect x="3" y="18" width="10" height="2" fill="rgba(35,43,14,0.3)"/>
+                            <rect x="4" y="1" width="8" height="3" fill="${bot.hair}"/>
+                            <rect x="4" y="4" width="8" height="5" fill="#e8be96"/>
+                            <rect x="5" y="5" width="2" height="2" fill="#14170c"/>
+                            <rect x="9" y="5" width="2" height="2" fill="#14170c"/>
+                            <rect x="3" y="9" width="10" height="5" fill="${bot.shirt}"/>
+                            <rect x="4" y="14" width="3" height="4" fill="#232918"/>
+                            <rect x="9" y="14" width="3" height="4" fill="#232918"/>
+                        </svg>
+                    `;
+                    roomBotsLayer.appendChild(el);
+                });
+            }
+
+      function updateAvatarAppearance() {
+    document.querySelectorAll('#you-avatar .st2').forEach(el => el.style.fill = state.colors.hair);
+    document.querySelectorAll('#you-avatar .st7').forEach(el => el.style.fill = state.colors.skin);
+    document.querySelectorAll('#you-avatar .st9').forEach(el => el.style.fill = state.colors.shirt);
+    document.querySelectorAll('#you-avatar .st5').forEach(el => el.style.fill = state.colors.pants);
+}
+
+
+            function showRoomBubble(text) {
+                avatarSpeechBubble.textContent = text;
+                avatarSpeechBubble.classList.remove('hidden');
+                clearTimeout(speechTimeout);
+                speechTimeout = setTimeout(() => {
+                    avatarSpeechBubble.classList.add('hidden');
+                }, 4200);
+            }
+
+            // Clique na sala verde-lima para caminhar
+            pixelRoom.addEventListener('click', (e) => {
+                if (e.target.closest('#toggle-customizer-btn')) return;
+
+                const rect = pixelRoom.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+
+                // Converter para percentagem e limitar à área caminhável (chão da sala)
+                let pctX = Math.max(6, Math.min(94, (clickX / rect.width) * 100));
+                let pctY = Math.max(46, Math.min(92, (clickY / rect.height) * 100));
+
+                state.targetPos = { x: pctX, y: pctY };
+                state.isWalking = true;
+                avatarSpriteWrapper.classList.add('walking-bob');
+
+                // Efeito visual de clique no chão
+                const marker = document.createElement('div');
+                marker.className = 'click-marker';
+                marker.style.left = pctX + '%';
+                marker.style.top = pctY + '%';
+                pixelRoom.appendChild(marker);
+                setTimeout(() => marker.remove(), 600);
+            });
+
+            // Loop de animação suave para o movimento pixel art do avatar
+            function roomMovementLoop() {
+                if (state.isWalking) {
+                    const dx = state.targetPos.x - state.avatarPos.x;
+                    const dy = state.targetPos.y - state.avatarPos.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist < 0.6) {
+                        state.avatarPos.x = state.targetPos.x;
+                        state.avatarPos.y = state.targetPos.y;
+                        state.isWalking = false;
+                        avatarSpriteWrapper.classList.remove('walking-bob');
+                    } else {
+                        const speed = 0.55;
+                        state.avatarPos.x += (dx / dist) * speed;
+                        state.avatarPos.y += (dy / dist) * speed;
+
+                        // Virar sprite conforme direção horizontal
+           const svg = document.getElementById('you-avatar');
+if (svg) {
+    if (dx < -0.1) svg.style.transform = 'scaleX(-1)';
+    else if (dx > 0.1) svg.style.transform = 'scaleX(1)';
+}
+
+                    userAvatarEntity.style.left = state.avatarPos.x.toFixed(2) + '%';
+                    userAvatarEntity.style.top = state.avatarPos.y.toFixed(2) + '%';
+                    coordsBadge.textContent = `[X:${Math.round(state.avatarPos.x)}% Y:${Math.round(state.avatarPos.y)}%]`;
+
+                    // Atualizar radar na coluna esquerda
+                    if (radarUserDot) {
+                        radarUserDot.style.left = state.avatarPos.x + '%';
+                        radarUserDot.style.top = state.avatarPos.y + '%';
+                    }
+                }
+                requestAnimationFrame(roomMovementLoop);
+            }
+
+            // --- 2) GESTÃO DE MENSAGENS, COMANDOS E TRIGGERS IRC ---
+            function addMessage(channel, sender, text, type = 'normal', color = '#c5d17a') {
+                const msgObj = {
+                    time: getTimestamp(),
+                    sender,
+                    text,
+                    type,
+                    color
+                };
+                state.channels[channel].messages.push(msgObj);
+                if (channel === state.activeChannel) {
+                    renderMessages();
+                }
+            }
+
+            function renderMessages() {
+                const msgs = state.channels[state.activeChannel].messages;
+                chatMessages.innerHTML = '';
+
+                msgs.forEach(m => {
+                    const row = document.createElement('div');
+                    row.className = 'break-words';
+
+                    if (m.type === 'system') {
+                        row.innerHTML = `<span class="text-[#697852] text-base">[${m.time}]</span> <span class="text-[#88b030]">*** ${escapeHTML(m.text)}</span>`;
+                    } else if (m.type === 'action') {
+                        row.innerHTML = `<span class="text-[#697852] text-base">[${m.time}]</span> <span class="text-[#ff6b93] italic">* ${escapeHTML(m.sender)} ${escapeHTML(m.text)}</span>`;
+                    } else if (m.type === 'trigger') {
+                        row.innerHTML = `<span class="text-[#697852] text-base">[${m.time}]</span> <span class="bg-[#28301b] border border-[#566938] px-1.5 py-0.5 rounded-sm text-[#dce69c]"><strong style="color:${m.color}">${escapeHTML(m.sender)}:</strong> ${escapeHTML(m.text)}</span>`;
+                    } else {
+                        row.innerHTML = `<span class="text-[#697852] text-base">[${m.time}]</span> <span class="font-bold" style="color:${m.color}">&lt;${escapeHTML(m.sender)}&gt;</span> <span class="text-[#eef5d8]">${escapeHTML(m.text)}</span>`;
+                    }
+                    chatMessages.appendChild(row);
+                });
+
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function switchChannel(channelName) {
+                if (!state.channels[channelName]) return;
+                state.activeChannel = channelName;
+                activeChannelLabel.textContent = channelName;
+                roomTitleBadge.textContent = `${channelName} — LOUNGE LCD`;
+                topicMarqueeText.textContent = state.channels[channelName].topic;
+
+                if (state.channels[channelName].messages.length === 0) {
+                    addMessage(channelName, 'System', `Entraste no canal ${channelName}.`, 'system');
+                } else {
+                    renderMessages();
+                }
+                renderIrcTree();
+            }
+
+            function processUserInput(rawText) {
+                const text = rawText.trim();
+                if (!text) return;
+
+                // Comandos IRC (/)
+                if (text.startsWith('/')) {
+                    const parts = text.split(' ');
+                    const cmd = parts[0].toLowerCase();
+                    const arg = parts.slice(1).join(' ').trim();
+
+                    if (cmd === '/clear') {
+                        state.channels[state.activeChannel].messages = [];
+                        renderMessages();
+                        return;
+                    }
+                    if (cmd === '/nick') {
+                        if (!arg) {
+                            addMessage(state.activeChannel, 'System', 'Uso correto: /nick NovoNome', 'system');
+                            return;
+                        }
+                        const oldNick = state.nickname;
+                        state.nickname = arg.slice(0, 16);
+                        updateAvatarAppearance();
+                        renderUsersList();
+                        addMessage(state.activeChannel, 'System', `${oldNick} é agora conhecido como ${state.nickname}`, 'system');
+                        return;
+                    }
+                    if (cmd === '/me') {
+                        if (!arg) return;
+                        addMessage(state.activeChannel, state.nickname, arg, 'action');
+                        showRoomBubble(`* ${arg}`);
+                        return;
+                    }
+                    if (cmd === '/join' && arg) {
+                        const targetCh = arg.startsWith('#') ? arg.toLowerCase() : '#' + arg.toLowerCase();
+                        if (state.channels[targetCh]) {
+                            switchChannel(targetCh);
+                        } else {
+                            addMessage(state.activeChannel, 'System', `Canal ${targetCh} não encontrado. Consulta a Árvore IRC à direita.`, 'system');
+                        }
+                        return;
+                    }
+
+                    addMessage(state.activeChannel, 'System', `Comando desconhecido: ${cmd}. Experimenta /me, /nick ou /clear.`, 'system');
+                    return;
+                }
+
+                // Mensagem normal do utilizador
+                addMessage(state.activeChannel, state.nickname, text, 'normal', state.colors.shirt);
+                showRoomBubble(text);
+
+                // Triggers (!)
+                const lower = text.toLowerCase();
+                if (lower === '!dado' || lower.startsWith('!dado ')) {
+                    const roll = Math.floor(Math.random() * 20) + 1;
+                    const bonusMsg = roll === 20 ? ' CRÍTICO! 🎯' : (roll === 1 ? ' Falha crítica! 💀' : '');
+                    setTimeout(() => {
+                        addMessage(state.activeChannel, '%DiceMaster', `${state.nickname} lançou um D20 e obteve: [ ${roll} ]!${bonusMsg}`, 'trigger', '#f5b041');
+                    }, 300);
+                } else if (lower === '!hora' || lower.startsWith('!hora ')) {
+                    const now = new Date();
+                    const formatted = now.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    setTimeout(() => {
+                        addMessage(state.activeChannel, '@SysOp_Bot', `Hora atual do servidor LCD: ${formatted} WET`, 'trigger', '#cc1242');
+                    }, 250);
+                } else if (lower.includes('olá') || lower.includes('oi') || lower.includes('hello')) {
+                    setTimeout(() => {
+                        addMessage(state.activeChannel, '+PixelCat', `Miau! Bem-vindo ao ${state.activeChannel}, ${state.nickname}! 🐾`, 'normal', '#9ae63c');
+                    }, 650);
+                }
+            }
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                processUserInput(chatInput.value);
+                chatInput.value = '';
+            });
+
+            // Botões de atalho rápido acima do input
+            document.querySelectorAll('.quick-cmd-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cmd = btn.getAttribute('data-quick-cmd');
+                    processUserInput(cmd);
+                    chatInput.focus();
+                });
+            });
+
+            // --- 3) COLUNA ESQUERDA: USERS, MAP, INFO ---
+            function renderUsersList() {
+                usersList.innerHTML = '';
+                
+                // O próprio utilizador
+                const selfLi = document.createElement('li');
+                selfLi.className = 'flex items-center justify-between bg-[#22281a] px-2 py-1 border border-[#465234] rounded-sm';
+                selfLi.innerHTML = `
+                    <span class="flex items-center gap-1.5 text-[#dce69c] font-bold">
+                        <span class="w-2 h-2 inline-block" style="background:${state.colors.shirt}"></span>
+                        ${escapeHTML(state.nickname)}
+                    </span>
+                    <span class="text-xs font-tiny text-[#9ae63c]">TU</span>
+                `;
+                usersList.appendChild(selfLi);
+
+                // Bots
+                state.bots.forEach(bot => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between px-2 py-0.5 hover:bg-[#202618] rounded-sm';
+                    li.innerHTML = `
+                        <span style="color:${bot.color}">${escapeHTML(bot.name)}</span>
+                        <span class="text-xs text-[#73805b]">${bot.role}</span>
+                    `;
+                    usersList.appendChild(li);
+                });
+
+                userCountBadge.textContent = 1 + state.bots.length;
+            }
+
+            // Troca de abas USERS / MAP / INFO
+            document.querySelectorAll('.left-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.left-tab-btn').forEach(b => {
+                        b.classList.remove('active', 'text-[#dce69c]');
+                        b.classList.add('text-[#9ba880]');
+                    });
+                    btn.classList.add('active', 'text-[#dce69c]');
+                    btn.classList.remove('text-[#9ba880]');
+
+                    const target = btn.getAttribute('data-left-tab');
+                    ['users', 'map', 'info'].forEach(panel => {
+                        document.getElementById(`left-panel-${panel}`).classList.toggle('hidden', panel !== target);
+                    });
+                });
+            });
+
+            // --- 4) ASSISTENTE DE PERSONALIZAÇÃO DE CORES DO AVATAR ---
+            toggleCustomizerBtn.addEventListener('click', () => {
+                customizerDrawer.classList.toggle('hidden');
+            });
+            closeCustomizerBtn.addEventListener('click', () => {
+                customizerDrawer.classList.add('hidden');
+            });
+
+            function bindColorPicker(inputEl, hexElId, key) {
+                inputEl.addEventListener('input', (e) => {
+                    const val = e.target.value;
+                    state.colors[key] = val;
+                    document.getElementById(hexElId).textContent = val.toUpperCase();
+                    updateAvatarAppearance();
+                    renderUsersList();
+                });
+            }
+
+            bindColorPicker(colorHairInput, 'hex-hair', 'hair');
+            bindColorPicker(colorSkinInput, 'hex-skin', 'skin');
+            bindColorPicker(colorShirtInput, 'hex-shirt', 'shirt');
+            bindColorPicker(colorPantsInput, 'hex-pants', 'pants');
+
+            function applyPalette(hair, skin, shirt, pants) {
+                state.colors = { hair, skin, shirt, pants };
+                colorHairInput.value = hair; document.getElementById('hex-hair').textContent = hair.toUpperCase();
+                colorSkinInput.value = skin; document.getElementById('hex-skin').textContent = skin.toUpperCase();
+                colorShirtInput.value = shirt; document.getElementById('hex-shirt').textContent = shirt.toUpperCase();
+                colorPantsInput.value = pants; document.getElementById('hex-pants').textContent = pants.toUpperCase();
+                updateAvatarAppearance();
+                renderUsersList();
+            }
+
+            document.getElementById('preset-retro-btn').addEventListener('click', () => {
+                applyPalette('#2b3314', '#dce69c', '#5b6e26', '#333d16');
+            });
+            document.getElementById('preset-cyber-btn').addEventListener('click', () => {
+                applyPalette('#1b112c', '#f5cba7', '#cc1242', '#1f2833');
+            });
+            document.getElementById('random-avatar-btn').addEventListener('click', () => {
+                const randHex = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+                const skins = ['#f2c29b', '#e0ac69', '#8d5524', '#c68642', '#ffdbac'];
+                const randSkin = skins[Math.floor(Math.random() * skins.length)];
+                applyPalette(randHex(), randSkin, randHex(), randHex());
+            });
+
+            // --- 5) COLUNA DIREITA: ÁRVORE IRC NAVEGÁVEL POR TECLADO (F2, SETAS, ENTER) ---
+            function getVisibleTreeItems() {
+                const flat = [];
+                state.treeNodes.forEach(cat => {
+                    flat.push({ ...cat, isChild: false });
+                    if (cat.expanded && cat.children) {
+                        cat.children.forEach(child => {
+                            flat.push({ ...child, isChild: true, parentCat: cat });
+                        });
+                    }
+                });
+                return flat;
+            }
+
+            function executeTreeNode(node) {
+                if (!node) return;
+                if (node.type === 'category') {
+                    node.expanded = !node.expanded;
+                    node.label = (node.expanded ? '▼ ' : '▶ ') + node.label.slice(2);
+                    renderIrcTree();
+                } else if (node.type === 'channel') {
+                    switchChannel(node.value);
+                } else if (node.type === 'command') {
+                    if (node.exec) {
+                        processUserInput(node.exec);
+                    } else if (node.insert) {
+                        chatInput.value = node.insert;
+                        chatInput.focus();
+                    }
+                } else if (node.type === 'trigger') {
+                    processUserInput(node.exec);
+                } else if (node.type === 'bot') {
+                    if (node.botName === 'SysOp_Bot') {
+                        addMessage(state.activeChannel, '@SysOp_Bot', 'Dica: Usa F2 para alternar o foco entre o chat e a árvore IRC!', 'normal', '#cc1242');
+                    } else if (node.botName === 'PixelCat') {
+                        addMessage(state.activeChannel, '+PixelCat', 'Sabias que a grelha LCD desta sala tem exatamente 3x3 píxeis? Miau!', 'normal', '#9ae63c');
+                    } else if (node.botName === 'DiceMaster') {
+                        processUserInput('!dado');
+                    }
+                }
+            }
+
+            function renderIrcTree() {
+                const items = getVisibleTreeItems();
+                if (state.selectedTreeIndex >= items.length) {
+                    state.selectedTreeIndex = Math.max(0, items.length - 1);
+                }
+
+                ircTreeList.innerHTML = '';
+                items.forEach((item, idx) => {
+                    const div = document.createElement('div');
+                    const isSelected = idx === state.selectedTreeIndex;
+                    const isActiveChannel = item.type === 'channel' && item.value === state.activeChannel;
+
+                    div.className = `px-2 py-1 rounded-sm cursor-pointer flex items-center justify-between transition-colors ${
+                        item.isChild ? 'pl-5' : 'font-tiny text-sm text-[#a6b588] mt-1'
+                    } ${
+                        isSelected ? 'tree-item-selected' : 'hover:bg-[#22281a]'
+                    }`;
+
+                    const prefix = item.isChild ? '├─ ' : '';
+                    div.innerHTML = `
+                        <span class="truncate">${prefix}${escapeHTML(item.label)}</span>
+                        ${isActiveChannel ? '<span class="text-xs font-tiny px-1 bg-[#cc1242] text-white rounded-sm">ATIVO</span>' : ''}
+                    `;
+
+                    div.addEventListener('click', () => {
+                        state.selectedTreeIndex = idx;
+                        // Encontrar referência real no state.treeNodes se for categoria
+                        const realNode = findRealNodeById(item.id);
+                        executeTreeNode(realNode);
+                        renderIrcTree();
+                    });
+
+                    ircTreeList.appendChild(div);
+                });
+            }
+
+            function findRealNodeById(id) {
+                for (const cat of state.treeNodes) {
+                    if (cat.id === id) return cat;
+                    if (cat.children) {
+                        for (const ch of cat.children) {
+                            if (ch.id === id) return ch;
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // Atalho global F2 para focar/desfocar a Árvore IRC
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'F2') {
+                    e.preventDefault();
+                    if (document.activeElement === ircTreePanel) {
+                        chatInput.focus();
+                    } else {
+                        ircTreePanel.focus();
+                    }
+                }
+            });
+
+            ircTreePanel.addEventListener('focus', () => {
+                state.isTreeFocused = true;
+                ircTreePanel.classList.add('tree-focused');
+                f2Indicator.textContent = 'ATIVO (ESC/F2)';
+                f2Indicator.classList.add('bg-[#cc1242]', 'text-white');
+                renderIrcTree();
+            });
+
+            ircTreePanel.addEventListener('blur', () => {
+                state.isTreeFocused = false;
+                ircTreePanel.classList.remove('tree-focused');
+                f2Indicator.textContent = '[F2] NAVEGAR';
+                f2Indicator.classList.remove('bg-[#cc1242]', 'text-white');
+            });
+
+            // Navegação por Setas e Enter dentro da Árvore IRC
+            ircTreePanel.addEventListener('keydown', (e) => {
+                const items = getVisibleTreeItems();
+                if (!items.length) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    state.selectedTreeIndex = (state.selectedTreeIndex + 1) % items.length;
+                    renderIrcTree();
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    state.selectedTreeIndex = (state.selectedTreeIndex - 1 + items.length) % items.length;
+                    renderIrcTree();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    const current = items[state.selectedTreeIndex];
+                    const cat = current.type === 'category' ? findRealNodeById(current.id) : current.parentCat;
+                    if (cat && cat.expanded) {
+                        cat.expanded = false;
+                        cat.label = '▶ ' + cat.label.slice(2);
+                        renderIrcTree();
+                    }
+                } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    const current = items[state.selectedTreeIndex];
+                    if (current.type === 'category') {
+                        const cat = findRealNodeById(current.id);
+                        if (cat && !cat.expanded) {
+                            cat.expanded = true;
+                            cat.label = '▼ ' + cat.label.slice(2);
+                            renderIrcTree();
+                        }
+                    }
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const current = items[state.selectedTreeIndex];
+                    const realNode = findRealNodeById(current.id);
+                    executeTreeNode(realNode);
+                } else if (e.key === 'Escape') {
+                    chatInput.focus();
+                }
+            });
+
+            // --- INICIALIZAÇÃO ---
+            renderRoomBots();
+            updateAvatarAppearance();
+            renderUsersList();
+            renderIrcTree();
+            requestAnimationFrame(roomMovementLoop);
+
+            // Mensagens iniciais de boas-vindas
+            addMessage('#geral', 'System', 'Ligado ao servidor irc.youtalk.pixel (Porta 6667)', 'system');
+            addMessage('#geral', '@SysOp_Bot', 'Olá! Clica em qualquer lugar da sala verde acima para mover o teu avatar.', 'normal', '#cc1242');
+            addMessage('#geral', '+PixelCat', 'Podes mudar as cores do teu avatar no botão 🎨 AVATAR ou experimentar !dado e !hora.', 'normal', '#9ae63c');
+        });
+    </script>
+
+    <!-- Módulo Multiplayer Externo Solicitado -->
+    <script type="module" src="firebase-multiplayer.js"></script>
+</body>
+</html>
