@@ -6,7 +6,98 @@
   <title>YOU — Esqueleto Base v13</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link href="https://googleapis.com" rel="stylesheet"></style></head>
+    /* ==========================================================================
+       7. ASSISTENTE DE CRIAÇÃO DE AVATAR NO CHAT (ONBOARDING)
+       ========================================================================== */
+    .creator-card {
+      background-color: #22271d;
+      border: 2px solid var(--border-sep);
+      padding: 10px 12px;
+      margin: 8px 0;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .creator-preview-box {
+      background-color: #eeffa9;
+      border: 2px solid #181c14;
+      width: 78px;
+      height: 96px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 4px;
+      flex-shrink: 0;
+    }
+
+    .creator-preview-box svg {
+      width: 58px;
+      height: 72px;
+      display: block;
+    }
+
+    .creator-controls {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 200px;
+    }
+
+    .creator-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+
+    .creator-label {
+      width: 75px;
+      color: #f2e85c;
+    }
+
+    .swatch-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .color-swatch {
+      width: 18px;
+      height: 18px;
+      border: 2px solid #0d0f0a;
+      cursor: pointer;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .color-swatch.selected {
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #181c14;
+    }
+
+    .creator-confirm-btn {
+      margin-top: 6px;
+      align-self: flex-start;
+      background-color: #eeffa9;
+      color: #181c14;
+      border: 2px solid #181c14;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      padding: 4px 12px;
+      cursor: pointer;
+    }
+
+    .creator-confirm-btn:hover {
+      background-color: #f2e85c;
+    }
+
+  
   <style>
 
     /* ==========================================================================
@@ -31,12 +122,7 @@
       src: url('VT323-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
-    }
-
-    /* ==========================================================================
-       2. VARIÁVEIS DE TEMA
-       ========================================================================== */
-    :root {
+          :root {
       --bg-app: #151c18;
       --bg-chat: transparent;
       --bg-house: #eeffa9;
@@ -48,6 +134,15 @@
       --text-main: #fdeee9;
       --text-dark: #6d2d52;
       --text-chat: #fdeee9;
+      --text-topic: #fdeee9;
+      
+      --font-ui: 'Tiny5', monospace;
+      --font-ui-light: 'Tiny5 Light', 'Tiny5', monospace;
+      --font-chat-body: 'VT323', monospace;
+      --sidebar-width: 148px;
+      --house-height: 180px;
+    }
+
       --text-topic: fdeee9;
 }
       
@@ -184,65 +279,8 @@
       display: inline-flex;
       align-items: baseline;
       gap: 12px;
-      padding-right: 48px;
-    }
-
-    .ch-name-big {
-      font-size: 24px;
-      line-height: 1;
-    }
-
-    .ch-path-small {
-font-family: var(--font-ui-light);     
-      font-size: 16px;
-      color: #2b2b26;
-      line-height: 0.8;
-    }
-
-    @keyframes marquee-scroll {
-      0%   { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
-
-    #house-stage {
-      flex: 1;
+         #topic-bar {
       position: relative;
-      width: 100%;
-      cursor: pointer;
-      overflow: hidden;
-    }
-
-    #house-furniture {
-      position: absolute;
-      bottom: 0;
-      left: 24%;
-      width: 280px;
-      height: 135px;
-      pointer-events: none;
-      shape-rendering: crispEdges;
-    }
-
-    /* Avatar YOU fiel aos sprites originais (grelha 26x32) */
-    #you-avatar {
-      position: absolute;
-      bottom: 0;
-      left: 68%;
-      width: 65px;
-      height: 80px;
-      transform: translateX(-50%);
-      shape-rendering: crispEdges;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    #you-avatar.facing-left {
-      transform: translateX(-50%) scaleX(-1);
-    }
-
-    /* ==========================================================================
-       5. BARRA DE TÓPICO (ANIMADA DA DIREITA PARA A ESQUERDA)
-       ========================================================================== */
-#topic-bar {
       background-color: var(--bg-topic);
       color: var(--text-topic);
       padding: 4px 10px;
@@ -250,17 +288,94 @@ font-family: var(--font-ui-light);
       line-height: 1.1;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
       flex-shrink: 0;
       margin-top: 4px;
       border-top: 2px solid var(--border-sep);
       border-bottom: 2px solid var(--border-sep);
     }
 
-      white-space: nowrap;
+    /* Grelha pixelizada (LCD) por cima da barra de tópico */
+    #topic-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      background-image: 
+        linear-gradient(to right, rgba(0, 0, 0, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 1px, transparent 1px);
+      background-size: 3px 3px;
+    }
+
+    .topic-marquee-track {
+      display: inline-flex;
+      width: max-content;
+      animation: marquee-scroll 22s linear infinite;
+    }
+
+    .topic-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    .topic-marquee-item {
+      padding-right: 60px;
+    }
+
+    /* ==========================================================================
+       6. CORPO PRINCIPAL (COLUNA ESQUERDA + ÁREA CENTRAL)
+       ========================================================================== */
+    #main-body {
+      flex: 1;
+      display: flex;
       overflow: hidden;
+      position: relative;
+    }
+
+    #sidebar {
+      width: 120px;
+      background-color: transparent;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 6px 4px 4px;
+      gap: 6px;
+      overflow-y: auto;
+      overflow-x: hidden;
       flex-shrink: 0;
-      margin-top: 4px;
+      border-right: 4px solid var(--border-sep);
+    }
+
+    .sidebar-section {
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .box-header {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #cc1242;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      text-shadow: 
+        -1px -1px 0px #0d0f0a,  
+         1px -1px 0px #0d0f0a,
+        -1px  1px 0px #0d0f0a,
+         1px  1px 0px #0d0f0a;
+    }
+
+    .box-content {
+      font-family: var(--font-ui-light);
+      font-size: 12px;
+      line-height: 1.15;
+      color: #17aca6;
+    }
+
+    .box-content.collapsed {
+      display: none;
+    }
+
       border-top: 2px solid var(--border-sep);
       border-bottom: 2px solid var(--border-sep);
     }
@@ -617,96 +732,7 @@ font-family: var(--font-ui-light);
                 #pose-idle .st14 { fill: #fefefe; }
 
 
-    /* ==========================================================================
-       7. ASSISTENTE DE CRIAÇÃO DE AVATAR NO CHAT (ONBOARDING)
-       ========================================================================== */
-    .creator-card {
-      background-color: #22271d;
-      border: 2px solid var(--border-sep);
-      padding: 10px 12px;
-      margin: 8px 0;
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .creator-preview-box {
-      background-color: #eeffa9;
-      border: 2px solid #181c14;
-      width: 78px;
-      height: 96px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      padding-bottom: 4px;
-      flex-shrink: 0;
-    }
-
-    .creator-preview-box svg {
-      width: 58px;
-      height: 72px;
-      display: block;
-    }
-
-    .creator-controls {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 200px;
-    }
-
-    .creator-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-ui);
-      font-size: 14px;
-    }
-
-    .creator-label {
-      width: 75px;
-      color: #f2e85c;
-    }
-
-    .swatch-group {
-      display: flex;
-      gap: 5px;
-    }
-
-    .color-swatch {
-      width: 18px;
-      height: 18px;
-      border: 2px solid #0d0f0a;
-      cursor: pointer;
-    }
-
-    .color-swatch:hover {
-      transform: scale(1.15);
-    }
-
-    .color-swatch.selected {
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 0 1px #181c14;
-    }
-
-    .creator-confirm-btn {
-      margin-top: 6px;
-      align-self: flex-start;
-      background-color: #eeffa9;
-      color: #181c14;
-      border: 2px solid #181c14;
-      font-family: var(--font-ui);
-      font-size: 15px;
-      padding: 4px 12px;
-      cursor: pointer;
-    }
-
-    .creator-confirm-btn:hover {
-      background-color: #f2e85c;
-    }
-
+  
 
               </style>
             </defs>
@@ -952,7 +978,6 @@ Joins the specified channel.
       </main>
 <!-- LOGÓTIPO YOU TALK SOBREPOSTO NO CANTO INFERIOR ESQUERDO -->
       <div id="logo-head-slot">
-<div id="logo-head-slot">
   <svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="46 155 69 140">
     <defs>
       <style>
