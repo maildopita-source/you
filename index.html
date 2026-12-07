@@ -241,40 +241,35 @@ font-family: var(--font-ui-light);
     /* ==========================================================================
        5. BARRA DE TÓPICO (ANIMADA DA DIREITA PARA A ESQUERDA)
        ========================================================================== */
+        /* Garante que a barra segura a camada da grelha */
     #topic-bar {
-      background-color: var(--bg-topic);
-      color: var(--text-topic);
-      padding: 4px 0;
-      font-size: 16px;
-      line-height: 1.1;
-      .msg-user-rui, .msg-user-ana, .msg-user-ze, .msg-user-sys {
-  text-shadow: 
-    -1px -1px 0px #0d0f0a,  
-     1px -1px 0px #0d0f0a,
-    -1px  1px 0px #0d0f0a,
-     1px  1px 0px #0d0f0a;
-}
-      white-space: nowrap;
-      overflow: hidden;
-      flex-shrink: 0;
-      margin-top: 4px;
-      border-top: 2px solid var(--border-sep);
-      border-bottom: 2px solid var(--border-sep);
+      position: relative;
     }
 
-    .topic-marquee-track {
-      display: inline-flex;
-      width: max-content;
-      animation: marquee-scroll 22s linear infinite;
+    /* Grelha pixelizada (LCD) por cima da barra de tópico */
+    #topic-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(
+          to right,
+          rgba(24, 28, 20, 0.14) 0px,
+          rgba(24, 28, 20, 0.14) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          to bottom,
+          rgba(24, 28, 20, 0.14) 0px,
+          rgba(24, 28, 20, 0.14) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      z-index: 5;
     }
 
-    .topic-marquee-track:hover {
-      animation-play-state: paused;
-    }
-
-    .topic-marquee-item {
-      padding-right: 60px;
-    }
 
     /* ==========================================================================
        6. CORPO PRINCIPAL (COLUNA ESQUERDA + ÁREA CENTRAL)
